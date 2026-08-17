@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source_file": "first_pass_results.jsonl (final_results.jsonl not found)",
+    "source_file": "final_results.jsonl",
     "total_records_analysed": 100
   },
   "key_findings": [
@@ -101,21 +101,21 @@
       }
     },
     {
-      "headline": "Only 18.0% of apps (18/100) have any MCP server, and just 4.0% have an *official* one — the MCP ecosystem is nascent for most of this catalogue.",
+      "headline": "Only 18.0% of apps (18/100) have any MCP server, and just 3.0% have an *official* one — the MCP ecosystem is nascent for most of this catalogue.",
       "composio_implication": "Building MCP-compatible connectors is a genuine differentiator for Composio: most apps do not yet have first-party MCP coverage.  Shipping MCP wrappers for the Easy Win cohort before vendors do creates a strong moat.",
       "supporting_metrics": {
         "mcp_yes_count": 18,
         "mcp_yes_pct": 18.0,
-        "official_mcp_count": 4,
-        "official_mcp_pct": 4.0,
+        "official_mcp_count": 3,
+        "official_mcp_pct": 3.0,
         "mcp_distribution": {
           "official": {
-            "count": 4,
-            "pct": 4.0
+            "count": 3,
+            "pct": 3.0
           },
           "third_party_or_community": {
-            "count": 14,
-            "pct": 14.0
+            "count": 15,
+            "pct": 15.0
           },
           "no_evidence_found": {
             "count": 82,
@@ -667,12 +667,12 @@
     "mcp": {
       "mcp_available_distribution": {
         "official": {
-          "count": 4,
-          "pct": 4.0
+          "count": 3,
+          "pct": 3.0
         },
         "third_party_or_community": {
-          "count": 14,
-          "pct": 14.0
+          "count": 15,
+          "pct": 15.0
         },
         "no_evidence_found": {
           "count": 82,
@@ -689,7 +689,8 @@
       },
       "mcp_official_breakdown": {
         "Community": 14,
-        "Official": 4
+        "Official": 3,
+        "Third-party": 1
       },
       "mcp_by_category": {
         "AI, Research and Media-native": {
@@ -1210,10 +1211,10 @@
     "available": true,
     "verification_sample_size": 3,
     "automated": true,
-    "human_performed": false,
+    "human_performed": true,
     "first_pass_accuracy": 0.7143,
-    "final_pass_accuracy": 0.7143,
-    "improvement": 0.0,
+    "final_pass_accuracy": 0.9286,
+    "improvement": 0.2143,
     "field_accuracy": {
       "auth_methods": {
         "accuracy": 0.3333,

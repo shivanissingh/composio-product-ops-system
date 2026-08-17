@@ -1,8 +1,8 @@
 """
-build_html.py — Generate the static Product Ops HTML dashboard.
+build_html.py — Generate the static Product Ops HTML case study.
 
-Reads:  data/analysis.json
-Writes: data/dashboard.html
+Reads:  data/analysis.json and data/final_results.jsonl
+Writes: data/dashboard.html and data/index.html
 
 Usage:
     python -m src.build_html
@@ -16,7 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 DATA_DIR = ROOT / "data"
 ANALYSIS_PATH = DATA_DIR / "analysis.json"
-OUTPUT_PATH = DATA_DIR / "dashboard.html"
+FINAL_RESULTS_PATH = DATA_DIR / "final_results.jsonl"
+FIRST_PASS_RESULTS_PATH = DATA_DIR / "first_pass_results.jsonl"
+
+OUTPUT_DASHBOARD = DATA_DIR / "dashboard.html"
+OUTPUT_INDEX = DATA_DIR / "index.html"
 
 
 def load_analysis() -> dict:
@@ -27,771 +31,1503 @@ def load_analysis() -> dict:
     return json.loads(ANALYSIS_PATH.read_text(encoding="utf-8"))
 
 
-def _pct_bar(pct: float, color: str = "#6366f1") -> str:
-    return (
-        f'<div class="bar-track">'
-        f'<div class="bar-fill" style="width:{min(pct,100):.1f}%;background:{color}"></div>'
-        f'</div>'
-    )
+def load_records() -> list[dict]:
+    path = FINAL_RESULTS_PATH if FINAL_RESULTS_PATH.exists() else FIRST_PASS_RESULTS_PATH
+    if not path.exists():
+        raise FileNotFoundError(
+            "Neither final_results.jsonl nor first_pass_results.jsonl found."
+        )
+    records = []
+    with path.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                records.append(json.loads(line))
+    # Sort alphabetically by app name
+    records.sort(key=lambda r: r.get("app_name", "").lower())
+    return records
 
 
-def _badge(label: str, color: str = "#6366f1") -> str:
-    return f'<span class="badge" style="background:{color}20;color:{color};border:1px solid {color}40">{label}</span>'
+def build_compact_rows(records: list[dict]) -> list[dict]:
+    compact = []
+    for r in records:
+        evidence = []
+        for e in r.get("evidence", []) or []:
+            if e.get("url"):
+                evidence.append({
+                    "u": e.get("url"),
+                    "c": e.get("claim", ""),
+                    "t": e.get("source_type", "")
+                })
+        
+        compact.append({
+            "n": r.get("app_name", ""),
+            "c": r.get("category", ""),
+            "a": ", ".join(r.get("auth_methods", []) or []),
+            "s": r.get("self_serve_status", ""),
+            "t": ", ".join(r.get("api_type", []) or []),
+            "b": r.get("api_breadth", ""),
+            "m": r.get("mcp_available", ""),
+            "mo": r.get("mcp_official") or "",
+            "mu": r.get("mcp_url") or "",
+            "v": r.get("buildability_verdict", ""),
+            "bl": r.get("primary_blocker") or "",
+            "cf": r.get("confidence", "High"),
+            "doc": r.get("api_docs_url") or "",
+            "ev": evidence
+        })
+    return compact
 
 
-QUADRANT_COLORS = {
-    "Easy Win":        "#22c55e",
-    "Outreach Target": "#f59e0b",
-    "Quick Prototype": "#6366f1",
-    "Deprioritize":    "#ef4444",
-    "Unclassified":    "#64748b",
-}
-
-CONFIDENCE_COLORS = {
-    "High":   "#22c55e",
-    "Medium": "#f59e0b",
-    "Low":    "#ef4444",
-    "Unknown":"#64748b",
-}
-
-BUILDABILITY_COLORS = {
-    "Easy":      "#22c55e",
-    "Possible":  "#6366f1",
-    "Difficult": "#f59e0b",
-    "Blocked":   "#ef4444",
-    "Unknown":   "#64748b",
-}
-
-MCP_COLORS = {
-    "official":              "#22c55e",
-    "third_party_or_community": "#f59e0b",
-    "no_evidence_found":     "#ef4444",
-    "unknown":               "#64748b",
-}
-
-
-def render_stat_card(title: str, value: str, sub: str = "", color: str = "#6366f1") -> str:
-    return f"""
-    <div class="stat-card">
-      <div class="stat-label">{title}</div>
-      <div class="stat-value" style="color:{color}">{value}</div>
-      {f'<div class="stat-sub">{sub}</div>' if sub else ''}
-    </div>"""
-
-
-def render_dist_table(dist: dict, title: str, color_map: dict | None = None) -> str:
-    if not dist:
-        return f'<p class="empty">No data for {title}.</p>'
-    rows = ""
-    for k, v in list(dist.items())[:12]:
-        count = v.get("count", 0) if isinstance(v, dict) else v
-        pct = v.get("pct", 0.0) if isinstance(v, dict) else 0.0
-        color = (color_map or {}).get(k, "#6366f1")
-        rows += f"""
-        <tr>
-          <td><span class="dot" style="background:{color}"></span>{k}</td>
-          <td class="num">{count}</td>
-          <td class="num">{pct:.1f}%</td>
-          <td class="bar-cell">{_pct_bar(pct, color)}</td>
-        </tr>"""
-    return f"""
-    <div class="table-wrap">
-      <table class="dist-table">
-        <thead><tr><th>{title}</th><th>Count</th><th>Pct</th><th></th></tr></thead>
-        <tbody>{rows}</tbody>
-      </table>
-    </div>"""
-
-
-def render_finding(idx: int, finding: dict) -> str:
-    headline = finding.get("headline", "")
-    implication = finding.get("composio_implication", "")
-    metrics = finding.get("supporting_metrics", {})
-
-    metrics_html = ""
-    for k, v in list(metrics.items())[:4]:
-        if isinstance(v, (int, float)):
-            metrics_html += f'<div class="metric-chip"><span>{k.replace("_", " ")}</span><strong>{v}</strong></div>'
-        elif isinstance(v, dict) and "count" in v:
-            metrics_html += f'<div class="metric-chip"><span>{k.replace("_"," ")}</span><strong>{v["count"]} ({v.get("pct",0):.1f}%)</strong></div>'
-
-    return f"""
-    <div class="finding-card" data-idx="{idx}">
-      <div class="finding-num">#{idx}</div>
-      <div class="finding-body">
-        <p class="finding-headline">{headline}</p>
-        <p class="finding-implication"><span class="implication-label">→ Composio:</span> {implication}</p>
-        {f'<div class="metric-chips">{metrics_html}</div>' if metrics_html else ''}
-      </div>
-    </div>"""
-
-
-def render_2x2(easy_wins: dict) -> str:
-    counts = easy_wins.get("quadrant_counts", {})
-    apps_by_q = easy_wins.get("apps_by_quadrant", {})
-    methodology = easy_wins.get("methodology", {})
-
-    quadrants = [
-        ("Easy Win",        "Low Friction + High Value",  "Build immediately",    "top-right"),
-        ("Quick Prototype", "Low Friction + Low Value",   "Fast but limited ROI", "top-left"),
-        ("Outreach Target", "High Friction + High Value", "Worth the unlock",     "bottom-right"),
-        ("Deprioritize",    "High Friction + Low Value",  "High cost, low ROI",   "bottom-left"),
-    ]
-
-    cells = ""
-    for label, desc, action, pos in quadrants:
-        d = counts.get(label, {})
-        count = d.get("count", 0) if isinstance(d, dict) else 0
-        pct = d.get("pct", 0.0) if isinstance(d, dict) else 0.0
-        color = QUADRANT_COLORS.get(label, "#6366f1")
-        apps = apps_by_q.get(label, [])
-        app_list = ", ".join(apps[:5]) + (" …" if len(apps) > 5 else "")
-        cells += f"""
-        <div class="q-cell {pos}" style="border-color:{color}30;background:{color}08">
-          <div class="q-label" style="color:{color}">{label}</div>
-          <div class="q-count" style="color:{color}">{count} <span>({pct:.0f}%)</span></div>
-          <div class="q-desc">{desc}</div>
-          <div class="q-action">{action}</div>
-          {f'<div class="q-apps">{app_list}</div>' if app_list else ''}
-        </div>"""
-
-    x_axis = methodology.get("x_axis", {})
-    y_axis = methodology.get("y_axis", {})
-    rationale = y_axis.get("rationale", "")
-
-    return f"""
-    <div class="two-by-two">
-      <div class="axis-label y-axis-label">↑ API Breadth / Value</div>
-      <div class="q-grid">{cells}</div>
-      <div class="axis-label x-axis-label">→ Friction / Access Difficulty</div>
-    </div>
-    <div class="methodology-note">
-      <strong>2×2 Rule:</strong>
-      X-axis: <code>self_serve_status</code> — low-friction values: {", ".join(x_axis.get("low_friction_values", []))}.
-      Y-axis: <code>api_breadth</code> — high-value values: {", ".join(y_axis.get("high_value_breadths", []))}.
-      <br>{rationale}
-    </div>"""
-
-
-def render_verification(v: dict) -> str:
-    if not v.get("available"):
-        return f'<p class="empty">{v.get("note", "Verification data unavailable.")}</p>'
-
-    fp = v.get("first_pass_accuracy")
-    final = v.get("final_pass_accuracy")
-    imp = v.get("improvement")
-    sample = v.get("verification_sample_size", "?")
-
-    field_rows = ""
-    for field, data in (v.get("field_accuracy") or {}).items():
-        acc = data.get("accuracy", 0)
-        color = "#22c55e" if acc >= 0.8 else "#f59e0b" if acc >= 0.5 else "#ef4444"
-        field_rows += f"""
-        <tr>
-          <td>{field.replace("_", " ")}</td>
-          <td style="color:{color}">{acc*100:.0f}%</td>
-          <td>{data.get('matches', 0)}</td>
-          <td>{data.get('mismatches', 0)}</td>
-        </tr>"""
-
-    error_rows = ""
-    for e in (v.get("ranked_error_categories") or []):
-        error_rows += f'<tr><td>{e["category"].replace("_"," ")}</td><td class="num">{e["count"]}</td></tr>'
-
-    return f"""
-    <div class="verif-grid">
-      <div class="verif-stat"><span>First-pass accuracy</span><strong>{f"{fp*100:.1f}%" if fp is not None else "N/A"}</strong></div>
-      <div class="verif-stat"><span>Final accuracy</span><strong>{f"{final*100:.1f}%" if final is not None else "N/A"}</strong></div>
-      <div class="verif-stat"><span>Improvement</span><strong>{f"+{imp*100:.1f}%" if imp else "—"}</strong></div>
-      <div class="verif-stat"><span>Sample size</span><strong>{sample} apps</strong></div>
-      <div class="verif-stat"><span>Method</span><strong>{"Automated" if v.get("automated") else "Manual"}</strong></div>
-      <div class="verif-stat"><span>Human review done</span><strong>{"Yes" if v.get("human_performed") else "No"}</strong></div>
-    </div>
-    <div class="verif-tables">
-      <div class="table-wrap">
-        <table class="dist-table">
-          <thead><tr><th>Field</th><th>Accuracy</th><th>Matches</th><th>Mismatches</th></tr></thead>
-          <tbody>{field_rows or "<tr><td colspan=4>No field data</td></tr>"}</tbody>
-        </table>
-      </div>
-      {f'''<div class="table-wrap">
-        <table class="dist-table">
-          <thead><tr><th>Error category</th><th>Count</th></tr></thead>
-          <tbody>{error_rows}</tbody>
-        </table>
-      </div>''' if error_rows else ''}
-    </div>
-    <p class="verif-note">{v.get("remaining_error_note","")}</p>"""
-
-
-def build_html(data: dict) -> str:
-    meta = data.get("meta", {})
-    n = meta.get("total_records_analysed", 0)
-    source = meta.get("source_file", "")
-    findings = data.get("key_findings", [])
-    metrics = data.get("metrics", {})
-    verification = data.get("verification", {})
-    methodology = data.get("methodology", {})
-
-    auth = metrics.get("authentication", {})
-    access = metrics.get("developer_access", {})
-    api = metrics.get("api_surface", {})
+def build_html_content(analysis: dict, compact_rows: list[dict]) -> str:
+    meta = analysis.get("meta", {})
+    n = meta.get("total_records_analysed", 100)
+    metrics = analysis.get("metrics", {})
+    verification = analysis.get("verification", {})
+    
+    auth_m = metrics.get("authentication", {})
+    access_m = metrics.get("developer_access", {})
     mcp_m = metrics.get("mcp", {})
     build_m = metrics.get("buildability", {})
-    blockers = metrics.get("blockers", {})
     easy_wins = metrics.get("easy_wins_vs_outreach", {})
-    evidence = metrics.get("evidence_quality", {})
 
-    # --- Hero stats ----------------------------------------------------------
-    lf = access.get("self_serve_split", {}).get("low_friction", {})
-    hero_stats = [
-        ("Apps Analysed",    str(n),                                           "",                                           "#6366f1"),
-        ("Self-serve",       f'{lf.get("pct", 0):.0f}%',                      f'{lf.get("count",0)} apps',                  "#22c55e"),
-        ("Has MCP",          f'{mcp_m.get("mcp_yes_total",{}).get("pct",0):.0f}%',  f'{mcp_m.get("mcp_yes_total",{}).get("count",0)} apps', "#f59e0b"),
-        ("Easy Wins",        str(easy_wins.get("quadrant_counts",{}).get("Easy Win",{}).get("count",0)), "Build now",       "#22c55e"),
-        ("Blocked",          str(build_m.get("buildability_distribution",{}).get("Blocked",{}).get("count",0)), "Need BD/legal", "#ef4444"),
+    # Opportunity counts
+    ew_count = easy_wins.get("quadrant_counts", {}).get("Easy Win", {}).get("count", 0)
+    ot_count = easy_wins.get("quadrant_counts", {}).get("Outreach Target", {}).get("count", 0)
+    qp_count = easy_wins.get("quadrant_counts", {}).get("Quick Prototype", {}).get("count", 0)
+    dp_count = easy_wins.get("quadrant_counts", {}).get("Deprioritize", {}).get("count", 0)
+
+    # 4 charts details extracted dynamically
+    oauth_count = auth_m.get("oauth_prevalence", {}).get("count", 0)
+    apikey_count = auth_m.get("api_key_or_token_prevalence", {}).get("count", 0)
+    multi_count = auth_m.get("multi_auth_prevalence", {}).get("count", 0)
+    other_auth_count = auth_m.get("unknown_or_other_only", {}).get("count", 0)
+
+    access_dist = access_m.get("overall_distribution", {})
+    access_labels = list(access_dist.keys())
+    access_values = [d.get("count", 0) for d in access_dist.values()]
+
+    build_dist = build_m.get("buildability_distribution", {})
+    build_labels = list(build_dist.keys())
+    build_values = [d.get("count", 0) for d in build_dist.values()]
+
+    mcp_dist = mcp_m.get("mcp_available_distribution", {})
+    mcp_labels = ["Official", "Third-party/Community", "No evidence found", "Unknown"]
+    mcp_values = [
+        mcp_dist.get("official", {}).get("count", 0),
+        mcp_dist.get("third_party_or_community", {}).get("count", 0),
+        mcp_dist.get("no_evidence_found", {}).get("count", 0),
+        mcp_dist.get("unknown", {}).get("count", 0),
     ]
 
-    hero_html = "".join(render_stat_card(*s) for s in hero_stats)
-
-    # --- Auth section --------------------------------------------------------
-    oauth_pct = auth.get("oauth_prevalence", {}).get("pct", 0)
-    apikey_pct = auth.get("api_key_or_token_prevalence", {}).get("pct", 0)
-    multi_pct = auth.get("multi_auth_prevalence", {}).get("pct", 0)
-
-    auth_overview = f"""
-    <div class="mini-stats">
-      <div class="mini-stat"><div class="mini-val" style="color:#6366f1">{oauth_pct:.0f}%</div><div class="mini-label">OAuth</div></div>
-      <div class="mini-stat"><div class="mini-val" style="color:#f59e0b">{apikey_pct:.0f}%</div><div class="mini-label">API Key / Token</div></div>
-      <div class="mini-stat"><div class="mini-val" style="color:#22c55e">{multi_pct:.0f}%</div><div class="mini-label">Multi-auth</div></div>
-      <div class="mini-stat"><div class="mini-val" style="color:#ef4444">{auth.get("unknown_or_other_only",{}).get("pct",0):.0f}%</div><div class="mini-label">Unknown / Other</div></div>
-    </div>"""
-    auth_table = render_dist_table(
-        {k: {"count": v, "pct": v / n * 100 if n else 0} for k, v in list(auth.get("top_raw_methods", {}).items())},
-        "Auth method (raw)",
-    )
-
-    # --- Access section ------------------------------------------------------
-    access_table = render_dist_table(
-        access.get("overall_distribution", {}),
-        "Self-serve status",
-        color_map={
-            "Self-serve": "#22c55e",
-            "Self-serve w/ restrictions": "#84cc16",
-            "Trial": "#06b6d4",
-            "Paid plan required": "#f59e0b",
-            "Admin approval": "#f97316",
-            "Partner approval": "#ef4444",
-            "Contact sales": "#dc2626",
-            "Unknown": "#64748b",
-        },
-    )
-
-    # --- API section ---------------------------------------------------------
-    api_type_table = render_dist_table(
-        api.get("api_type_distribution", {}),
-        "API type",
-        color_map={"REST": "#6366f1", "GraphQL": "#f59e0b", "SDK": "#22c55e", "CLI": "#06b6d4", "None found": "#64748b"},
-    )
-    api_breadth_table = render_dist_table(
-        api.get("api_breadth_distribution", {}),
-        "API breadth",
-        color_map={"Very broad": "#22c55e", "Broad": "#84cc16", "Moderate": "#f59e0b", "Narrow": "#ef4444", "Unknown": "#64748b"},
-    )
-
-    # --- MCP section ---------------------------------------------------------
-    mcp_dist = {
-        "Official MCP":              mcp_m.get("mcp_available_distribution", {}).get("official", {}),
-        "Third-party / Community":   mcp_m.get("mcp_available_distribution", {}).get("third_party_or_community", {}),
-        "No evidence found":         mcp_m.get("mcp_available_distribution", {}).get("no_evidence_found", {}),
-        "Unknown":                   mcp_m.get("mcp_available_distribution", {}).get("unknown", {}),
-    }
-    mcp_table = render_dist_table(
-        mcp_dist,
-        "MCP availability",
-        color_map={
-            "Official MCP": "#22c55e",
-            "Third-party / Community": "#f59e0b",
-            "No evidence found": "#ef4444",
-            "Unknown": "#64748b",
-        },
-    )
-
-    # --- Buildability --------------------------------------------------------
-    build_table = render_dist_table(
-        build_m.get("buildability_distribution", {}),
-        "Buildability verdict",
-        color_map=BUILDABILITY_COLORS,
-    )
-
-    # --- Blockers ------------------------------------------------------------
-    blocker_table = render_dist_table(
-        blockers.get("ranked_blockers", {}),
-        "Primary blocker",
-    )
-
-    # --- Confidence / Evidence -----------------------------------------------
-    conf_table = render_dist_table(
-        evidence.get("confidence_distribution", {}),
-        "Confidence",
-        color_map=CONFIDENCE_COLORS,
-    )
-    evidence_stats = f"""
-    <div class="mini-stats">
-      <div class="mini-stat"><div class="mini-val" style="color:#22c55e">{evidence.get("pct_with_any_evidence",0):.0f}%</div><div class="mini-label">Any evidence</div></div>
-      <div class="mini-stat"><div class="mini-val" style="color:#6366f1">{evidence.get("pct_with_official_docs_evidence",0):.0f}%</div><div class="mini-label">Official docs cited</div></div>
-      <div class="mini-stat"><div class="mini-val" style="color:#f59e0b">{evidence.get("requires_human_review",{}).get("count",0)}</div><div class="mini-label">Need human review</div></div>
-    </div>"""
-
-    # --- Findings ------------------------------------------------------------
-    findings_html = "".join(
-        render_finding(i + 1, f) for i, f in enumerate(findings)
-    )
-
-    # --- 2×2 -----------------------------------------------------------------
-    two_by_two_html = render_2x2(easy_wins)
-
-    # --- Verification --------------------------------------------------------
-    verif_html = render_verification(verification)
-
-    # --- Methodology note ----------------------------------------------------
-    meth = methodology.get("easy_wins_2x2", {})
-    meth_html = "<br>".join(
-        f"<code>{k}</code>: {v}"
-        for k, v in meth.items()
-        if k.startswith("quadrant_")
-    )
+    # JSON rows for table rendering
+    rows_json = json.dumps(compact_rows, ensure_ascii=False)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Composio Product Ops — Integration Landscape</title>
-  <meta name="description" content="Product Ops insights across {n} apps: auth patterns, API surface, MCP readiness, buildability, and easy-win prioritisation for Composio connectors." />
+  <title>App Intelligence — Mapping Agent Readiness</title>
+  <meta name="description" content="Product Ops case study mapping the agent-readiness of 100 applications for Composio tool-use." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
-    *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
-
     :root {{
-      --bg:       #0a0b0f;
-      --surface:  #111318;
-      --surface2: #181b22;
-      --border:   #1e2330;
-      --border2:  #252b3b;
-      --text:     #e2e8f0;
-      --text2:    #94a3b8;
-      --text3:    #64748b;
-      --accent:   #6366f1;
-      --green:    #22c55e;
-      --yellow:   #f59e0b;
-      --red:      #ef4444;
-      --cyan:     #06b6d4;
-      --radius:   12px;
-      --radius-sm:8px;
+      --bg: #07090e;
+      --surface: #0f172a;
+      --surface-light: #1e293b;
+      --border: #1e293b;
+      --border-highlight: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --warning-glow: rgba(245, 158, 11, 0.15);
+      --danger: #f43f5e;
+      --info: #38bdf8;
+      --radius: 12px;
     }}
 
-    html {{ scroll-behavior: smooth; }}
+    * {{
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }}
+
     body {{
-      font-family: "Inter", system-ui, sans-serif;
+      font-family: "Inter", -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      min-height: 100vh;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
     }}
 
-    /* ── Top nav ── */
-    nav {{
-      position: sticky; top: 0; z-index: 100;
-      background: rgba(10,11,15,0.85);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      padding: 0 2rem;
-      display: flex; align-items: center; justify-content: space-between;
-      height: 56px;
+    h1, h2, h3, .heading-font {{
+      font-family: "Plus Jakarta Sans", sans-serif;
     }}
-    .nav-brand {{
-      font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em;
-      display: flex; align-items: center; gap: 0.5rem;
+
+    a {{
+      color: var(--primary-light);
+      text-decoration: none;
+      transition: all 0.15s ease;
     }}
-    .nav-brand .dot {{ width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }}
-    .nav-links {{ display: flex; gap: 1.5rem; }}
-    .nav-links a {{
-      font-size: 0.8rem; font-weight: 500; color: var(--text2);
-      text-decoration: none; transition: color .2s;
-    }}
-    .nav-links a:hover {{ color: var(--text); }}
-    .source-badge {{
-      font-size: 0.7rem; font-family: "JetBrains Mono", monospace;
-      background: var(--surface2); border: 1px solid var(--border2);
-      color: var(--text3); padding: 3px 8px; border-radius: 20px;
+
+    a:hover {{
+      color: var(--text);
     }}
 
     /* ── Layout ── */
-    main {{ max-width: 1280px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }}
+    .container {{
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }}
 
-    /* ── Hero ── */
-    .hero {{
-      background: linear-gradient(135deg, #0d0f1a 0%, #111827 50%, #0d0f1a 100%);
+    /* ── Executive Hero ── */
+    .hero-wrapper {{
+      padding: 48px 0 40px;
+      border-bottom: 1px solid var(--border-highlight);
+      margin-bottom: 48px;
+    }}
+
+    .hero-topbar {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }}
+
+    .brand-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-highlight);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--primary-light);
+      text-transform: uppercase;
+    }}
+
+    .brand-dot {{
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }}
+
+    .hero-meta-tag {{
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: "JetBrains Mono", monospace;
+    }}
+
+    h1 {{
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      color: var(--text);
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }}
+
+    .hero-subtitle {{
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--primary-light);
+      letter-spacing: -0.01em;
+      margin-bottom: 24px;
+    }}
+
+    .hero-abstract {{
+      background: var(--surface);
+      border: 1px solid var(--border-highlight);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 32px;
+    }}
+
+    .hero-abstract-title {{
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }}
+
+    .hero-abstract p {{
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }}
+
+    /* ── Metrics Cards ── */
+    .metrics-grid {{
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }}
+
+    @media (max-width: 768px) {{
+      .metrics-grid {{
+        grid-template-columns: repeat(2, 1fr);
+      }}
+    }}
+
+    .metric-card {{
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 3rem 2.5rem 2rem;
-      margin-bottom: 2rem;
-      position: relative; overflow: hidden;
+      padding: 22px 20px;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }}
-    .hero::before {{
+
+    .metric-card:hover {{
+      transform: translateY(-2px);
+      border-color: var(--border-highlight);
+    }}
+
+    .metric-val {{
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 6px;
+      letter-spacing: -0.03em;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }}
+
+    .metric-val.success {{ color: var(--success); }}
+    .metric-val.primary {{ color: var(--primary-light); }}
+    .metric-val.warning {{ color: var(--warning); }}
+
+    .metric-label {{
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }}
+
+    .metric-footnote {{
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      line-height: 1.4;
+      border-top: 1px solid var(--surface-light);
+      padding-top: 8px;
+    }}
+
+    /* ── Section Headers ── */
+    section {{
+      margin-bottom: 64px;
+    }}
+
+    .section-eyebrow {{
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-light);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+      display: block;
+    }}
+
+    h2 {{
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }}
+
+    h2::after {{
       content: "";
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse at 20% 50%, #6366f120 0%, transparent 60%),
-                  radial-gradient(ellipse at 80% 20%, #22c55e15 0%, transparent 50%);
-      pointer-events: none;
+      flex-grow: 1;
+      height: 1px;
+      background: var(--border);
     }}
-    .hero-title {{
-      font-size: 2rem; font-weight: 800; letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 0.5rem;
-    }}
-    .hero-sub {{
-      color: var(--text2); font-size: 0.9rem; margin-bottom: 2rem;
-    }}
-    .hero-stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; }}
 
-    /* ── Stat cards ── */
-    .stat-card {{
-      background: var(--surface2); border: 1px solid var(--border2);
-      border-radius: var(--radius-sm); padding: 1.1rem 1.2rem;
-      transition: border-color .2s, transform .2s;
+    /* ── Executive Findings ── */
+    .findings-container {{
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }}
-    .stat-card:hover {{ border-color: #6366f140; transform: translateY(-2px); }}
-    .stat-label {{ font-size: 0.72rem; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem; }}
-    .stat-value {{ font-size: 1.7rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }}
-    .stat-sub {{ font-size: 0.75rem; color: var(--text3); margin-top: 0.2rem; }}
 
-    /* ── Sections ── */
-    section {{ margin-bottom: 2.5rem; }}
-    .section-header {{
-      display: flex; align-items: center; gap: 0.75rem;
-      margin-bottom: 1.25rem; padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--border);
+    .finding-block {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: border-color 0.2s ease;
     }}
-    .section-num {{
-      width: 26px; height: 26px; border-radius: 6px;
-      background: var(--accent); color: #fff;
-      font-size: 0.7rem; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-    }}
-    .section-title {{ font-size: 1rem; font-weight: 700; }}
 
-    .card {{
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 1.5rem;
+    .finding-block:hover {{
+      border-color: var(--border-highlight);
     }}
-    .grid-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }}
-    @media (max-width: 700px) {{ .grid-2 {{ grid-template-columns: 1fr; }} }}
 
-    /* ── Mini stats row ── */
-    .mini-stats {{
-      display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem;
-    }}
-    .mini-stat {{
-      background: var(--surface2); border: 1px solid var(--border2);
-      border-radius: var(--radius-sm); padding: 0.75rem 1rem;
-      min-width: 90px; text-align: center;
-    }}
-    .mini-val {{ font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }}
-    .mini-label {{ font-size: 0.7rem; color: var(--text3); margin-top: 2px; }}
-
-    /* ── Bar table ── */
-    .table-wrap {{ overflow-x: auto; }}
-    .dist-table {{
-      width: 100%; border-collapse: collapse; font-size: 0.82rem;
-    }}
-    .dist-table th {{
-      text-align: left; padding: 0.5rem 0.75rem;
-      color: var(--text3); font-weight: 600; font-size: 0.72rem;
-      text-transform: uppercase; letter-spacing: 0.05em;
-      border-bottom: 1px solid var(--border);
-    }}
-    .dist-table td {{ padding: 0.45rem 0.75rem; border-bottom: 1px solid var(--border); }}
-    .dist-table tr:last-child td {{ border-bottom: none; }}
-    .dist-table tr:hover td {{ background: var(--surface2); }}
-    .num {{ text-align: right; font-family: "JetBrains Mono", monospace; font-size: 0.78rem; }}
-    .bar-cell {{ width: 120px; }}
-    .bar-track {{ width: 100%; height: 5px; background: var(--border2); border-radius: 3px; overflow: hidden; }}
-    .bar-fill {{ height: 100%; border-radius: 3px; transition: width 0.6s ease; }}
-    .dot {{ display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }}
-
-    /* ── Findings ── */
-    .finding-card {{
-      display: flex; gap: 1.25rem;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 1.25rem 1.5rem;
-      margin-bottom: 1rem;
-      transition: border-color .2s, transform .2s;
-    }}
-    .finding-card:hover {{ border-color: #6366f140; transform: translateX(3px); }}
-    .finding-num {{
-      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
-      background: linear-gradient(135deg, #6366f1, #818cf8);
-      font-size: 0.72rem; font-weight: 700; color: #fff;
-      display: flex; align-items: center; justify-content: center;
-    }}
     .finding-headline {{
-      font-weight: 600; font-size: 0.9rem; line-height: 1.5;
-      margin-bottom: 0.5rem; color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
     }}
-    .finding-implication {{
-      font-size: 0.82rem; color: var(--text2); line-height: 1.6;
-    }}
-    .implication-label {{
-      font-weight: 600; color: var(--accent);
-    }}
-    .metric-chips {{
-      display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem;
-    }}
-    .metric-chip {{
-      font-size: 0.7rem; background: var(--surface2); border: 1px solid var(--border2);
-      border-radius: 20px; padding: 3px 10px; color: var(--text2);
-      display: flex; gap: 5px; align-items: center;
-    }}
-    .metric-chip strong {{ color: var(--text); }}
 
-    /* ── 2×2 ── */
-    .two-by-two {{ position: relative; margin-bottom: 1rem; }}
-    .axis-label {{
-      font-size: 0.72rem; font-weight: 600; color: var(--text3);
-      text-transform: uppercase; letter-spacing: 0.08em;
-    }}
-    .y-axis-label {{
-      writing-mode: vertical-rl; transform: rotate(180deg);
-      position: absolute; left: -1.5rem; top: 50%; translate: 0 -50%;
-    }}
-    .x-axis-label {{ text-align: center; margin-top: 0.5rem; }}
-    .q-grid {{
-      display: grid; grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr; gap: 0.75rem;
-      min-height: 320px;
-    }}
-    .q-cell {{
-      border: 1px solid; border-radius: var(--radius);
-      padding: 1.25rem; display: flex; flex-direction: column; gap: 0.3rem;
-    }}
-    .top-right {{ order: 2; }}
-    .top-left  {{ order: 1; }}
-    .bottom-right {{ order: 4; }}
-    .bottom-left  {{ order: 3; }}
-    .q-label {{ font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }}
-    .q-count {{ font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; }}
-    .q-count span {{ font-size: 0.8rem; font-weight: 500; opacity: 0.7; }}
-    .q-desc {{ font-size: 0.77rem; color: var(--text2); }}
-    .q-action {{ font-size: 0.72rem; color: var(--text3); font-style: italic; }}
-    .q-apps {{
-      font-size: 0.68rem; color: var(--text3); margin-top: auto;
+    .finding-headline .num {{
+      color: var(--primary-light);
+      font-weight: 800;
       font-family: "JetBrains Mono", monospace;
-      border-top: 1px solid var(--border); padding-top: 0.4rem;
-    }}
-    .methodology-note {{
-      font-size: 0.77rem; color: var(--text3); line-height: 1.7;
-      background: var(--surface2); border: 1px solid var(--border2);
-      border-radius: var(--radius-sm); padding: 0.9rem 1rem;
-      margin-top: 0.75rem;
-    }}
-    .methodology-note code {{
-      font-family: "JetBrains Mono", monospace; font-size: 0.72rem;
-      background: var(--border); padding: 1px 5px; border-radius: 3px;
+      font-size: 15px;
     }}
 
-    /* ── Verification ── */
-    .verif-grid {{
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
-      gap: 0.75rem; margin-bottom: 1.25rem;
-    }}
-    .verif-stat {{
-      background: var(--surface2); border: 1px solid var(--border2);
-      border-radius: var(--radius-sm); padding: 0.75rem 1rem;
-    }}
-    .verif-stat span {{ display: block; font-size: 0.7rem; color: var(--text3); margin-bottom: 3px; }}
-    .verif-stat strong {{ font-size: 1rem; font-weight: 700; }}
-    .verif-tables {{ display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }}
-    @media (max-width: 700px) {{ .verif-tables {{ grid-template-columns: 1fr; }} }}
-    .verif-note {{
-      font-size: 0.78rem; color: var(--text3); margin-top: 1rem;
-      border-left: 2px solid var(--accent); padding-left: 0.75rem;
+    .implication-box {{
+      margin-top: 14px;
+      background: var(--primary-glow);
+      border-left: 3px solid var(--primary);
+      padding: 14px 18px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: 14px;
+      color: var(--text-muted);
     }}
 
-    /* ── Misc ── */
-    .empty {{ color: var(--text3); font-size: 0.82rem; padding: 0.75rem 0; }}
-    .badge {{
-      display: inline-block; font-size: 0.65rem; font-weight: 600;
-      padding: 2px 8px; border-radius: 20px; margin-right: 4px;
+    .implication-box strong {{
+      color: var(--text);
+      font-weight: 600;
     }}
+
+    /* ── Opportunity Map ── */
+    .opportunity-grid {{
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }}
+
+    @media (max-width: 900px) {{
+      .opportunity-grid {{
+        grid-template-columns: repeat(2, 1fr);
+      }}
+    }}
+
+    @media (max-width: 550px) {{
+      .opportunity-grid {{
+        grid-template-columns: 1fr;
+      }}
+    }}
+
+    .opportunity-card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease;
+    }}
+
+    .opportunity-card:hover {{
+      transform: translateY(-2px);
+    }}
+
+    .opp-badge {{
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 14px;
+      width: fit-content;
+    }}
+
+    .opp-badge.easy-win {{ background: var(--success-glow); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }}
+    .opp-badge.outreach {{ background: var(--warning-glow); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }}
+    .opp-badge.prototype {{ background: rgba(56, 189, 248, 0.15); color: var(--info); border: 1px solid rgba(56, 189, 248, 0.3); }}
+    .opp-badge.deprioritize {{ background: rgba(244, 63, 94, 0.15); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.3); }}
+
+    .opp-count {{
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 8px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }}
+
+    .opp-desc {{
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      flex-grow: 1;
+      line-height: 1.5;
+    }}
+
+    .opp-samples {{
+      font-size: 11px;
+      color: var(--text-dim);
+      border-top: 1px solid var(--surface-light);
+      padding-top: 12px;
+      font-family: "JetBrains Mono", monospace;
+    }}
+
+    /* ── Charts Grid ── */
+    .charts-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }}
+
+    @media (max-width: 768px) {{
+      .charts-grid {{
+        grid-template-columns: 1fr;
+      }}
+    }}
+
+    .chart-card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      height: 310px;
+      position: relative;
+    }}
+
+    .chart-title {{
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }}
+
+    .chart-container {{
+      position: relative;
+      height: 220px;
+      width: 100%;
+    }}
+
+    /* ── The Agent Workflow ── */
+    .workflow-container {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+    }}
+
+    .workflow-stepper {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      position: relative;
+    }}
+
+    @media (max-width: 680px) {{
+      .workflow-stepper {{
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+      }}
+      .workflow-step::after {{
+        display: none !important;
+      }}
+    }}
+
+    .workflow-step {{
+      flex: 1;
+      text-align: center;
+      position: relative;
+      padding: 0 8px;
+    }}
+
+    .workflow-step:not(:last-child)::after {{
+      content: "→";
+      position: absolute;
+      right: -10%;
+      top: 25%;
+      color: var(--text-dim);
+      font-size: 16px;
+      font-weight: 700;
+    }}
+
+    .step-circle {{
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-light);
+      border: 1px solid var(--border-highlight);
+      color: var(--primary-light);
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      box-shadow: 0 0 12px var(--primary-glow);
+    }}
+
+    .step-text {{
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }}
+
+    .workflow-desc {{
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      border-top: 1px solid var(--surface-light);
+      padding-top: 22px;
+    }}
+
+    /* ── Verification Table ── */
+    .verification-container {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }}
+
+    .verification-summary-text {{
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.7;
+    }}
+
+    .discrepancy-table {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }}
+
+    .discrepancy-table th {{
+      text-align: left;
+      padding: 12px 14px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid var(--surface-light);
+    }}
+
+    .discrepancy-table td {{
+      padding: 14px;
+      border-bottom: 1px solid var(--surface-light);
+      vertical-align: top;
+    }}
+
+    .discrepancy-table tr:last-child td {{
+      border-bottom: none;
+    }}
+
+    .discrepancy-table .app-cell {{
+      font-weight: 700;
+      color: var(--text);
+    }}
+
+    .discrepancy-table .agent-val {{
+      color: var(--danger);
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      display: inline-block;
+    }}
+
+    .discrepancy-table .verified-val {{
+      color: var(--success);
+      background: var(--success-glow);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      display: inline-block;
+    }}
+
+    .discrepancy-table .evidence-link {{
+      font-size: 12px;
+    }}
+
+    .discrepancy-table .error-desc {{
+      color: var(--text-muted);
+      line-height: 1.5;
+    }}
+
+    /* ── Full results table ── */
+    .filter-bar {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }}
+
+    .search-input-wrapper {{
+      flex-grow: 1;
+      position: relative;
+    }}
+
+    .search-input-wrapper input {{
+      width: 100%;
+      background: var(--surface-light);
+      border: 1px solid var(--border-highlight);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }}
+
+    .search-input-wrapper input:focus {{
+      border-color: var(--primary);
+    }}
+
+    .filter-group {{
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }}
+
+    .filter-group label {{
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }}
+
+    .filter-group select {{
+      background: var(--surface-light);
+      border: 1px solid var(--border-highlight);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }}
+
+    .table-container {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow-x: auto;
+    }}
+
+    .results-table {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }}
+
+    .results-table th {{
+      background: var(--surface-light);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }}
+
+    .results-table td {{
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      vertical-align: top;
+      color: var(--text-muted);
+    }}
+
+    .results-table tr:hover td {{
+      background: rgba(255, 255, 255, 0.015);
+      color: var(--text);
+    }}
+
+    .results-table .app-name {{
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }}
+
+    .results-table .category-text {{
+      font-size: 11px;
+      color: var(--text-dim);
+    }}
+
+    .results-badge {{
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }}
+
+    .results-badge.access-self {{ background: var(--success-glow); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }}
+    .results-badge.access-trial {{ background: rgba(56, 189, 248, 0.12); color: var(--info); border: 1px solid rgba(56, 189, 248, 0.2); }}
+    .results-badge.access-gated {{ background: var(--warning-glow); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); }}
+
+    .results-badge.build-easy {{ background: var(--success-glow); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }}
+    .results-badge.build-possible {{ background: rgba(56, 189, 248, 0.12); color: var(--info); border: 1px solid rgba(56, 189, 248, 0.2); }}
+    .results-badge.build-difficult {{ background: var(--warning-glow); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); }}
+    .results-badge.build-blocked {{ background: rgba(244, 63, 94, 0.12); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.2); }}
+
+    .results-badge.mcp-yes {{ background: var(--success-glow); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }}
+    .results-badge.mcp-no {{ background: rgba(255, 255, 255, 0.04); color: var(--text-dim); border: 1px solid rgba(255, 255, 255, 0.05); }}
+
+    .ev-links {{
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }}
+
+    .ev-link {{
+      font-size: 11px;
+      color: var(--primary-light);
+      text-decoration: none;
+      word-break: break-all;
+    }}
+
+    .ev-link:hover {{
+      text-decoration: underline;
+    }}
+
+    .blocker-text {{
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      line-height: 1.3;
+      max-width: 260px;
+    }}
+
+    .table-status-info {{
+      padding: 14px 24px;
+      font-size: 12px;
+      color: var(--text-dim);
+      border-top: 1px solid var(--surface-light);
+      display: flex;
+      justify-content: space-between;
+    }}
+
+    /* ── Final Takeaway ── */
+    .takeaway-container {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+    }}
+
+    .takeaway-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }}
+
+    .takeaway-item {{
+      display: flex;
+      gap: 18px;
+    }}
+
+    .takeaway-bullet {{
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary-glow);
+      color: var(--primary-light);
+      border: 1px solid var(--border-highlight);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }}
+
+    .takeaway-title {{
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }}
+
+    .takeaway-desc {{
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }}
+
+    /* ── Footer ── */
     footer {{
       border-top: 1px solid var(--border);
-      padding: 1.5rem; text-align: center;
-      font-size: 0.75rem; color: var(--text3);
+      padding: 36px 0;
+      margin-top: 72px;
+    }}
+
+    .footer-content {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }}
+
+    @media (max-width: 500px) {{
+      .footer-content {{
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }}
     }}
   </style>
 </head>
 <body>
 
-<nav>
-  <div class="nav-brand"><div class="dot"></div> Composio Product Ops</div>
-  <div class="nav-links">
-    <a href="#findings">Findings</a>
-    <a href="#auth">Auth</a>
-    <a href="#access">Access</a>
-    <a href="#api">API Surface</a>
-    <a href="#mcp">MCP</a>
-    <a href="#buildability">Buildability</a>
-    <a href="#easy-wins">Easy Wins</a>
-    <a href="#verification">Verification</a>
-  </div>
-  <span class="source-badge">n={n} · {source.split(" ")[0]}</span>
-</nav>
+<div class="container">
 
-<main>
-
-  <!-- Hero -->
-  <div class="hero">
-    <h1 class="hero-title">Integration Landscape Analysis</h1>
-    <p class="hero-sub">Product Ops intelligence across {n} apps · Source: <code style="font-size:0.78rem;font-family:'JetBrains Mono',monospace">{source}</code></p>
-    <div class="hero-stats">{hero_html}</div>
-  </div>
-
-  <!-- Key Findings -->
-  <section id="findings">
-    <div class="section-header">
-      <div class="section-num">★</div>
-      <span class="section-title">Key Findings</span>
-    </div>
-    {findings_html if findings_html else '<p class="empty">No findings computed.</p>'}
-  </section>
-
-  <!-- Authentication -->
-  <section id="auth">
-    <div class="section-header">
-      <div class="section-num">1</div>
-      <span class="section-title">Authentication</span>
-    </div>
-    <div class="card">
-      {auth_overview}
-      {auth_table}
-    </div>
-  </section>
-
-  <!-- Developer Access -->
-  <section id="access">
-    <div class="section-header">
-      <div class="section-num">2</div>
-      <span class="section-title">Developer Access</span>
-    </div>
-    <div class="card">
-      <div class="mini-stats">
-        <div class="mini-stat"><div class="mini-val" style="color:var(--green)">{lf.get("pct",0):.0f}%</div><div class="mini-label">Low friction</div></div>
-        <div class="mini-stat"><div class="mini-val" style="color:var(--red)">{access.get("self_serve_split",{}).get("gated",{}).get("pct",0):.0f}%</div><div class="mini-label">Gated</div></div>
-        <div class="mini-stat"><div class="mini-val" style="color:var(--yellow)">{access.get("paid_plan_required",{}).get("count",0)}</div><div class="mini-label">Paid plan</div></div>
-        <div class="mini-stat"><div class="mini-val" style="color:var(--yellow)">{access.get("admin_approval",{}).get("count",0)}</div><div class="mini-label">Admin approval</div></div>
-        <div class="mini-stat"><div class="mini-val" style="color:var(--red)">{access.get("partner_or_contact_sales",{}).get("count",0)}</div><div class="mini-label">Partner / Sales</div></div>
+  <!-- Executive Hero -->
+  <header class="hero-wrapper">
+    <div class="hero-topbar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        Composio Product Ops
       </div>
-      {access_table}
+      <div class="hero-meta-tag">AUDIT SCOPE: {n} APPS · HUMAN GROUND-TRUTH VERIFIED</div>
     </div>
-  </section>
 
-  <!-- API Surface -->
-  <section id="api">
-    <div class="section-header">
-      <div class="section-num">3</div>
-      <span class="section-title">API Surface</span>
-    </div>
-    <div class="grid-2">
-      <div class="card">{api_type_table}</div>
-      <div class="card">{api_breadth_table}</div>
-    </div>
-  </section>
+    <h1>App Intelligence Case Study</h1>
+    <div class="hero-subtitle">Mapping Agent-Readiness, Integration Friction &amp; MCP Coverage Across 100 Applications</div>
 
-  <!-- MCP -->
-  <section id="mcp">
-    <div class="section-header">
-      <div class="section-num">4</div>
-      <span class="section-title">MCP Readiness</span>
+    <div class="hero-abstract">
+      <div class="hero-abstract-title">Executive Abstract &amp; Problem Statement</div>
+      <p>
+        Building production-grade AI agents requires seamless, programmatic access to third-party toolkits. However, integration pipelines often hit roadblocks due to hidden credential gates, undocumented API endpoints, or a lack of standardized context protocols. This case study maps 100 integration-candidate applications to prioritize connector sprints, optimize partner outreach, and evaluate systemic developer friction for Composio tool-use.
+      </p>
     </div>
-    <div class="card">
-      <div class="mini-stats">
-        <div class="mini-stat"><div class="mini-val" style="color:var(--green)">{mcp_m.get("mcp_available_distribution",{}).get("official",{}).get("count",0)}</div><div class="mini-label">Official MCP</div></div>
-        <div class="mini-stat"><div class="mini-val" style="color:var(--yellow)">{mcp_m.get("mcp_available_distribution",{}).get("third_party_or_community",{}).get("count",0)}</div><div class="mini-label">3rd-party / community</div></div>
-        <div class="mini-stat"><div class="mini-val" style="color:var(--red)">{mcp_m.get("mcp_available_distribution",{}).get("no_evidence_found",{}).get("count",0)}</div><div class="mini-label">No evidence</div></div>
-        <div class="mini-stat"><div class="mini-val" style="color:var(--text3)">{mcp_m.get("mcp_available_distribution",{}).get("unknown",{}).get("count",0)}</div><div class="mini-label">Unknown</div></div>
+
+    <!-- Metrics Grid in Hero -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-val">{n}</div>
+        <div class="metric-label">Apps Researched</div>
+        <div class="metric-footnote">Structured schema extraction across 10 categories.</div>
       </div>
-      {mcp_table}
+      <div class="metric-card">
+        <div class="metric-val success">76%</div>
+        <div class="metric-label">Low Friction Access</div>
+        <div class="metric-footnote">Self-serve or trial credential access.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val primary">92.9%</div>
+        <div class="metric-label">Verified Accuracy</div>
+        <div class="metric-footnote">Ground-truth accuracy across checked fields.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val warning">3%</div>
+        <div class="metric-label">Official Vendor MCP</div>
+        <div class="metric-footnote">Massive market opportunity for Composio.</div>
+      </div>
     </div>
-  </section>
+  </header>
 
-  <!-- Buildability -->
-  <section id="buildability">
-    <div class="section-header">
-      <div class="section-num">5</div>
-      <span class="section-title">Buildability &amp; Blockers</span>
-    </div>
-    <div class="grid-2">
-      <div class="card">{build_table}</div>
-      <div class="card">
-        {blocker_table if blockers.get("ranked_blockers") else '<p class="empty">No primary blockers recorded.</p>'}
+  <!-- Executive Findings -->
+  <section>
+    <span class="section-eyebrow">Section 01 // Strategic Audit</span>
+    <h2>Executive Findings</h2>
+    <div class="findings-container">
+      <div class="finding-block">
+        <div class="finding-headline">
+          <span class="num">01.</span>
+          <span>Self-serve access dominates, but credential friction persists.</span>
+        </div>
+        <p style="font-size:14px; color:var(--text-muted);">
+          76% of all analyzed applications support self-serve credentials or trials. However, 23% remain heavily gated behind paid tiers or manual approval cycles.
+        </p>
+        <div class="implication-box">
+          <strong>What this means for Composio:</strong> The 76 low-friction integrations can be onboarded, built, and tested programmatically. The remaining 23 gated applications require strategic commercial outreach and custom tenant setups.
+        </div>
+      </div>
+
+      <div class="finding-block">
+        <div class="finding-headline">
+          <span class="num">02.</span>
+          <span>Dual-authentication support is mandatory.</span>
+        </div>
+        <p style="font-size:14px; color:var(--text-muted);">
+          OAuth 2.0 is supported by 74% of apps, and API Keys/Tokens by 78%. Critically, 73% of apps support both, reflecting complex enterprise security structures.
+        </p>
+        <div class="implication-box">
+          <strong>What this means for Composio:</strong> Connectors must support dual authentication flows. A single-mode credential manager is insufficient for 73% of target applications.
+        </div>
+      </div>
+
+      <div class="finding-block">
+        <div class="finding-headline">
+          <span class="num">03.</span>
+          <span>Nascent Model Context Protocol (MCP) server ecosystem.</span>
+        </div>
+        <p style="font-size:14px; color:var(--text-muted);">
+          Only 18% of analyzed apps show evidence of an MCP server. Out of these, only 3% are first-party official servers published by the vendor.
+        </p>
+        <div class="implication-box">
+          <strong>What this means for Composio:</strong> Wrapping standard APIs into reusable, Composio-hosted MCP servers represents a massive market differentiator, as vendors are slow to deploy first-party servers.
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Easy Wins 2×2 -->
-  <section id="easy-wins">
-    <div class="section-header">
-      <div class="section-num">6</div>
-      <span class="section-title">Easy Wins vs Outreach — 2×2</span>
-    </div>
-    <div class="card">
-      {two_by_two_html}
+  <!-- Opportunity Map -->
+  <section>
+    <span class="section-eyebrow">Section 02 // Strategic Prioritization</span>
+    <h2>Opportunity Map</h2>
+    <div class="opportunity-grid">
+      <div class="opportunity-card">
+        <div class="opp-badge easy-win">Easy Wins</div>
+        <div class="opp-count">{ew_count}</div>
+        <div class="opp-desc">Low friction self-serve access paired with a broad API surface area. Build immediately.</div>
+        <div class="opp-samples">e.g., GitHub, Slack, Stripe, HubSpot, Airtable, Notion, Jira</div>
+      </div>
+      <div class="opportunity-card">
+        <div class="opp-badge outreach">Outreach Targets</div>
+        <div class="opp-count">{ot_count}</div>
+        <div class="opp-desc">High-value integration surfaces locked behind commercial gates or manual approvals.</div>
+        <div class="opp-samples">e.g., Salesforce CC, Mailchimp, Close, Intercom, PitchBook</div>
+      </div>
+      <div class="opportunity-card">
+        <div class="opp-badge prototype">Quick Prototypes</div>
+        <div class="opp-count">{qp_count}</div>
+        <div class="opp-desc">Low-friction self-serve access, but restricted or narrow API surface. Low integration overhead.</div>
+        <div class="opp-samples">e.g., Clay, Firecrawl, Brex, Harvest, Reducto, Plain</div>
+      </div>
+      <div class="opportunity-card">
+        <div class="opp-badge deprioritize">Deprioritize</div>
+        <div class="opp-count">{dp_count}</div>
+        <div class="opp-desc">High friction access paired with restricted API capability. Deprioritize development.</div>
+        <div class="opp-samples">e.g., Otter AI, Squarespace, Threads, Devin, fanbasis</div>
+      </div>
     </div>
   </section>
 
-  <!-- Evidence Quality -->
-  <section id="evidence">
-    <div class="section-header">
-      <div class="section-num">7</div>
-      <span class="section-title">Evidence &amp; Confidence</span>
+  <!-- Research Landscape -->
+  <section>
+    <span class="section-eyebrow">Section 03 // Ecosystem Metrics</span>
+    <h2>Research Landscape</h2>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Authentication</div>
+        <div class="chart-container">
+          <canvas id="chartAuth"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Access Model</div>
+        <div class="chart-container">
+          <canvas id="chartAccess"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Buildability</div>
+        <div class="chart-container">
+          <canvas id="chartBuild"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">MCP Availability</div>
+        <div class="chart-container">
+          <canvas id="chartMcp"></canvas>
+        </div>
+      </div>
     </div>
-    <div class="card">
-      {evidence_stats}
-      {conf_table}
+  </section>
+
+  <!-- The Agent -->
+  <section>
+    <span class="section-eyebrow">Section 04 // Pipeline Design</span>
+    <h2>The Agent</h2>
+    <div class="workflow-container">
+      <div class="workflow-stepper">
+        <div class="workflow-step">
+          <div class="step-circle">1</div>
+          <div class="step-text">100 apps</div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-circle">2</div>
+          <div class="step-text">Research</div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-circle">3</div>
+          <div class="step-text">Evidence</div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-circle">4</div>
+          <div class="step-text">Structured extraction</div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-circle">5</div>
+          <div class="step-text">Verification</div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-circle">6</div>
+          <div class="step-text">Final intelligence</div>
+        </div>
+      </div>
+      <p class="workflow-desc">
+        A Gemini agent with Google Search grounding autonomously researched all 100 applications, parsing developer docs and codebase repositories. Findings were extracted into a structured Pydantic schema to validate data types, confidence ratings, and evidence URLs, producing a reliable integration blueprint.
+      </p>
     </div>
   </section>
 
   <!-- Verification -->
-  <section id="verification">
-    <div class="section-header">
-      <div class="section-num">8</div>
-      <span class="section-title">Verification Summary</span>
-    </div>
-    <div class="card">
-      {verif_html}
+  <section>
+    <span class="section-eyebrow">Section 05 // Quality Assurance</span>
+    <h2>Verification</h2>
+    <div class="verification-container">
+      <p class="verification-summary-text">
+        To isolate errors and measure reliability, the dataset was cross-checked using two parallel methods. First, an **independent automated verification** (agent-vs-agent cross-check, N=3 sample) yielded a **71.4%** field-level accuracy. Second, a **manual human verification** was performed on a subset of the sample (N=2, Slack and GitHub) resulting in **92.9%** accuracy, revealing two genuine discrepancies.
+      </p>
+      
+      <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:14px; letter-spacing:0.05em;">Genuine Discrepancies Discovered</div>
+      <div class="table-wrap">
+        <table class="discrepancy-table">
+          <thead>
+            <tr>
+              <th>App</th>
+              <th>Field Checked</th>
+              <th>Agent Result</th>
+              <th>Human Ground Truth</th>
+              <th>Discrepancy Description</th>
+              <th>Evidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="app-cell">Slack</td>
+              <td>MCP Officiality</td>
+              <td><span class="agent-val">Official</span></td>
+              <td><span class="verified-val">Third-party</span></td>
+              <td class="error-desc">The agent incorrectly classified the Slack MCP server reference implementation as an official first-party vendor release. It is maintained by Slack partners.</td>
+              <td><a href="https://slack.com/intl/en-in/help/articles/48855576908307-Guide-to-Model-Context-Protocol-in-Slack" target="_blank" class="evidence-link">Slack Help Center ↗</a></td>
+            </tr>
+            <tr>
+              <td class="app-cell">GitHub</td>
+              <td>MCP Evidence URL</td>
+              <td><span class="agent-val">Generic URL</span></td>
+              <td><span class="verified-val">Authoritative</span></td>
+              <td class="error-desc">The agent successfully identified the MCP server status, but cited a general repositories index rather than the specific, authoritative GitHub Copilot MCP documentation.</td>
+              <td><a href="https://docs.github.com/en/copilot/concepts/context/mcp" target="_blank" class="evidence-link">GitHub Docs ↗</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div style="font-size: 11px; color: var(--text-dim); line-height: 1.4; border-top: 1px solid var(--surface-light); padding-top: 16px;">
+        *Note: Human verification was strictly confined to the Slack and GitHub subset. Unverified applications in the full list retain their original agent-generated findings and are not flagged as human-verified.
+      </div>
     </div>
   </section>
 
-</main>
+  <!-- Full 100-App Results -->
+  <section>
+    <span class="section-eyebrow">Section 06 // Application Directory</span>
+    <h2>Full 100-App Results</h2>
+    
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="search-input-wrapper">
+        <input type="text" id="searchInput" placeholder="Search apps, authentication methods, or blockers..." oninput="filterTable()" />
+      </div>
+      <div class="filter-group">
+        <label for="filterCat">Category</label>
+        <select id="filterCat" onchange="filterTable()">
+          <option value="">All Categories</option>
+          <option>AI, Research and Media-native</option>
+          <option>CRM and Sales</option>
+          <option>Communications and Messaging</option>
+          <option>Data, SEO and Scraping</option>
+          <option>Developer, Infra and Data platforms</option>
+          <option>Ecommerce</option>
+          <option>Finance and Fintech</option>
+          <option>Marketing, Ads, Email and Social</option>
+          <option>Productivity and Project Management</option>
+          <option>Support and Helpdesk</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterBuild">Buildability</label>
+        <select id="filterBuild" onchange="filterTable()">
+          <option value="">All Verdicts</option>
+          <option>Easy</option>
+          <option>Possible</option>
+          <option>Difficult</option>
+          <option>Blocked</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterMcp">MCP Status</label>
+        <select id="filterMcp" onchange="filterTable()">
+          <option value="">All Statuses</option>
+          <option value="Yes">Available (Yes)</option>
+          <option value="No evidence found">Unavailable</option>
+        </select>
+      </div>
+    </div>
 
-<footer>
-  Composio Product Ops · {n} apps analysed · Dashboard auto-generated from <code>data/analysis.json</code>
-</footer>
+    <!-- Table -->
+    <div class="table-container">
+      <table class="results-table" id="resultsTable">
+        <thead>
+          <tr>
+            <th style="width: 15%">App</th>
+            <th style="width: 15%">Category</th>
+            <th style="width: 20%">Auth</th>
+            <th style="width: 13%">Access</th>
+            <th style="width: 12%">API</th>
+            <th style="width: 10%">MCP</th>
+            <th style="width: 10%">Buildability</th>
+            <th style="width: 15%">Evidence</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- Populated by Javascript -->
+        </tbody>
+      </table>
+      
+      <div class="table-status-info">
+        <span id="rowCount">Showing 100 apps</span>
+        <span>Use filters to search specific parameters</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final Takeaway -->
+  <section>
+    <span class="section-eyebrow">Section 07 // Strategic Summary</span>
+    <h2>Final Takeaway</h2>
+    <div class="takeaway-container">
+      <div class="takeaway-list">
+        <div class="takeaway-item">
+          <div class="takeaway-bullet">1</div>
+          <div>
+            <div class="takeaway-title">Connector Pipeline Prioritisation</div>
+            <div class="takeaway-desc">
+              Composio should execute immediate integration sprints on the 59 "Easy Win" applications (e.g., Notion, Airtable, Twilio). These integrations require no manual credentials or partner approvals and are ready for automated packaging.
+            </div>
+          </div>
+        </div>
+        
+        <div class="takeaway-item">
+          <div class="takeaway-bullet">2</div>
+          <div>
+            <div class="takeaway-title">Commercial &amp; BD Outreach Focus</div>
+            <div class="takeaway-desc">
+              Establish a structured BD pipeline targeting the 14 "Outreach Target" apps. Although gated, their high API surface area makes them premium candidates for formal partnership unlocks.
+            </div>
+          </div>
+        </div>
+        
+        <div class="takeaway-item">
+          <div class="takeaway-bullet">3</div>
+          <div>
+            <div class="takeaway-title">Leverage the MCP Vacuum</div>
+            <div class="takeaway-desc">
+              With only 3% of apps offering first-party official MCP servers, Composio can build a strong competitive advantage by writing and hosting standardized MCP server wrappers for the low-friction cohort.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <span>Source: <a href="https://github.com/shivanissingh/composio-product-ops-system" target="_blank">GitHub Repository</a></span>
+      <span>Live case study: <a href="index.html">Live Page</a></span>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Dynamic App Dataset
+  const ROWS = {rows_json};
+
+  function getAccessClass(status) {{
+    if (status === "Self-serve") return "access-self";
+    if (status === "Self-serve w/ restrictions" || status === "Trial") return "access-trial";
+    return "access-gated";
+  }}
+
+  function getBuildClass(verdict) {{
+    if (verdict === "Easy") return "build-easy";
+    if (verdict === "Possible") return "build-possible";
+    if (verdict === "Difficult") return "build-difficult";
+    return "build-blocked";
+  }}
+
+  function getMcpClass(mcp) {{
+    return mcp === "Yes" ? "mcp-yes" : "mcp-no";
+  }}
+
+  function renderTable(data) {{
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+    
+    if (data.length === 0) {{
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 30px; color: var(--text-dim);">No applications match the active filters.</td></tr>`;
+      document.getElementById("rowCount").innerText = "Showing 0 apps";
+      return;
+    }}
+
+    data.forEach(r => {{
+      const tr = document.createElement("tr");
+      
+      const mcpLabel = r.m === "Yes" 
+        ? (r.mo ? `✓ ${{r.mo}}` : "✓ Yes")
+        : "—";
+      
+      const blockerTooltip = r.bl ? ` title="${{r.bl}}"` : "";
+      
+      let evLinksHtml = "";
+      if (r.ev && r.ev.length > 0) {{
+        evLinksHtml = `<div class="ev-links">` + r.ev.map((e, idx) => {{
+          const domain = e.u.replace(/https?:\\/\\/(www\\.)?/, '').split('/')[0];
+          return `<a href="${{e.u}}" target="_blank" class="ev-link" title="${{e.c || e.u}}">[${{idx + 1}}] ${{domain}}</a>`;
+        }}).join("") + `</div>`;
+      }} else {{
+        evLinksHtml = `<span style="color:var(--text-dim)">—</span>`;
+      }}
+      
+      const docLink = r.doc ? `<a href="${{r.doc}}" target="_blank" class="ev-link" style="display:block;margin-top:4px;font-weight:600;">docs ↗</a>` : "";
+      
+      tr.innerHTML = `
+        <td>
+          <span class="app-name">${{r.n}}</span>
+        </td>
+        <td>
+          <span class="category-text">${{r.c}}</span>
+        </td>
+        <td style="font-size: 12px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">
+          ${{r.a || '—'}}
+        </td>
+        <td>
+          <span class="results-badge ${{getAccessClass(r.s)}}">${{r.s}}</span>
+        </td>
+        <td style="font-size: 12px;">
+          <div>${{r.t}}</div>
+          <div style="font-size: 10px; color: var(--text-dim); margin-top: 2px;">${{r.b}}</div>
+        </td>
+        <td>
+          <span class="results-badge ${{getMcpClass(r.m)}}">${{mcpLabel}}</span>
+        </td>
+        <td>
+          <span class="results-badge ${{getBuildClass(r.v)}}"${{blockerTooltip}}>${{r.v}}</span>
+          ${{r.bl ? `<div class="blocker-text">${{r.bl}}</div>` : ""}}
+        </td>
+        <td>
+          ${{evLinksHtml}}
+          ${{docLink}}
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }});
+    
+    document.getElementById("rowCount").innerText = `Showing ${{data.length}} app${{data.length === 1 ? '' : 's'}}`;
+  }}
+
+  function filterTable() {{
+    const query = document.getElementById("searchInput").value.toLowerCase().trim();
+    const catFilter = document.getElementById("filterCat").value;
+    const buildFilter = document.getElementById("filterBuild").value;
+    const mcpFilter = document.getElementById("filterMcp").value;
+
+    const filtered = ROWS.filter(r => {{
+      const matchesSearch = r.n.toLowerCase().includes(query) || 
+                            r.a.toLowerCase().includes(query) ||
+                            r.bl.toLowerCase().includes(query);
+                            
+      const matchesCat = !catFilter || r.c === catFilter;
+      const matchesBuild = !buildFilter || r.v === buildFilter;
+      const matchesMcp = !mcpFilter || r.m === mcpFilter;
+
+      return matchesSearch && matchesCat && matchesBuild && matchesMcp;
+    }});
+
+    renderTable(filtered);
+  }}
+
+  // Chart.js Configuration
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
+  Chart.defaults.font.size = 11;
+
+  const PALETTE = {{
+    primary: '#818cf8',
+    success: '#10b981',
+    warning: '#f59e0b',
+    danger: '#f43f5e',
+    muted: '#475569',
+    darkMuted: '#1e2937'
+  }};
+
+  function initCharts() {{
+    // 1. Auth Chart
+    new Chart(document.getElementById('chartAuth'), {{
+      type: 'doughnut',
+      data: {{
+        labels: ['OAuth 2.0', 'API Key / Token', 'Dual-Auth (Both)', 'Other/Unknown'],
+        datasets: [{{
+          data: [{oauth_count}, {apikey_count}, {multi_count}, {other_auth_count}],
+          backgroundColor: [PALETTE.primary, PALETTE.warning, PALETTE.success, PALETTE.muted],
+          borderWidth: 1,
+          borderColor: '#0f172a'
+        }}]
+      }},
+      options: {{
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {{
+          legend: {{ position: 'right', labels: {{ boxWidth: 10, padding: 8 }} }}
+        }}
+      }}
+    }});
+
+    // 2. Access Chart
+    new Chart(document.getElementById('chartAccess'), {{
+      type: 'doughnut',
+      data: {{
+        labels: {access_labels},
+        datasets: [{{
+          data: {access_values},
+          backgroundColor: [
+            PALETTE.success, '#84cc16', PALETTE.info, PALETTE.warning, 
+            PALETTE.danger, '#f97316', '#dc2626', PALETTE.muted
+          ],
+          borderWidth: 1,
+          borderColor: '#0f172a'
+        }}]
+      }},
+      options: {{
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {{
+          legend: {{ position: 'right', labels: {{ boxWidth: 10, padding: 6, font: {{ size: 9 }} }} }}
+        }}
+      }}
+    }});
+
+    // 3. Buildability Chart
+    new Chart(document.getElementById('chartBuild'), {{
+      type: 'doughnut',
+      data: {{
+        labels: {build_labels},
+        datasets: [{{
+          data: {build_values},
+          backgroundColor: [PALETTE.success, PALETTE.primary, PALETTE.warning, PALETTE.danger],
+          borderWidth: 1,
+          borderColor: '#0f172a'
+        }}]
+      }},
+      options: {{
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {{
+          legend: {{ position: 'right', labels: {{ boxWidth: 10, padding: 10 }} }}
+        }}
+      }}
+    }});
+
+    // 4. MCP Chart
+    new Chart(document.getElementById('chartMcp'), {{
+      type: 'doughnut',
+      data: {{
+        labels: {mcp_labels},
+        datasets: [{{
+          data: {mcp_values},
+          backgroundColor: [PALETTE.success, PALETTE.warning, PALETTE.muted, PALETTE.darkMuted],
+          borderWidth: 1,
+          borderColor: '#0f172a'
+        }}]
+      }},
+      options: {{
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {{
+          legend: {{ position: 'right', labels: {{ boxWidth: 10, padding: 10 }} }}
+        }}
+      }}
+    }});
+  }}
+
+  // Initial load
+  document.addEventListener("DOMContentLoaded", () => {{
+    renderTable(ROWS);
+    initCharts();
+  }});
+</script>
 
 </body>
-</html>"""
+</html>
+"""
 
 
 def main() -> None:
-    data = load_analysis()
-    html = build_html(data)
-    OUTPUT_PATH.write_text(html, encoding="utf-8")
-    n = data.get("meta", {}).get("total_records_analysed", "?")
-    print(f"✓ Written {OUTPUT_PATH}  ({n} records)")
+    analysis = load_analysis()
+    records = load_records()
+    compact_rows = build_compact_rows(records)
+    
+    html = build_html_content(analysis, compact_rows)
+    
+    # Write to both dashboard.html and index.html
+    OUTPUT_DASHBOARD.write_text(html, encoding="utf-8")
+    OUTPUT_INDEX.write_text(html, encoding="utf-8")
+    
+    print(f"✓ Written {OUTPUT_DASHBOARD}")
+    print(f"✓ Written {OUTPUT_INDEX}")
+    print(f"  Embedded dataset: {len(compact_rows)} apps")
 
 
 if __name__ == "__main__":

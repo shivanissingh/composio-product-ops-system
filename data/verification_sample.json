@@ -47,7 +47,7 @@
       "agent_notes": null,
       "_id": 21
     },
-    "verification_status": "auto_verified",
+    "verification_status": "human_verified",
     "auto_verification_result": {
       "app_name": "Slack",
       "category": "Communications and Messaging",
@@ -105,9 +105,55 @@
       "human_review_required": false,
       "agent_notes": null
     },
-    "human_ground_truth": {},
-    "human_verified": false,
-    "verification_notes": ""
+    "human_ground_truth": {
+      "app_name": "Slack",
+      "category": "Communications and Messaging",
+      "one_line_description": "Slack is a channel-based collaboration platform that brings people together, unites information, and automates work through messaging, file sharing, and app integrations.",
+      "auth_methods": [
+        "OAuth 2.0",
+        "App-Level Tokens",
+        "Bot User OAuth Access Tokens",
+        "User OAuth Tokens"
+      ],
+      "credential_acquisition": "1. Navigate to the Slack API portal and log in with your Slack account at api.slack.com/apps. 2. Click Create New App and select From scratch. 3. Provide an App Name and choose the Development Slack Workspace, then click Create App. 4. Go to OAuth & Permissions in the left sidebar, add required Bot or User Token Scopes (e.g., chat:write, channels:read). 5. Click Install to Workspace, authorize permissions, and copy the generated Bot User OAuth Token or User OAuth Token.",
+      "self_serve_status": "Self-serve",
+      "access_notes": "Developers can freely create apps and obtain credentials for free via a self-serve workspace, though installing custom apps onto production workspaces may require workspace admin approval, and advanced enterprise features require a paid Slack plan (Enterprise Grid or Business+).",
+      "api_type": [
+        "REST",
+        "SDK"
+      ],
+      "api_breadth": "Very broad",
+      "api_docs_url": "https://api.slack.com/apis",
+      "mcp_available": "Yes",
+      "mcp_official": "Third-party",
+      "mcp_url": "https://slack.com/intl/en-in/help/articles/48855576908307-Guide-to-Model-Context-Protocol-in-Slack",
+      "buildability_verdict": "Easy",
+      "primary_blocker": null,
+      "evidence": [
+        {
+          "claim": "Slack uses OAuth 2.0 user tokens and bot tokens via the Slack OAuth flow.",
+          "url": "https://api.slack.com/authentication/oauth-v2",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Developers can create a Slack app and obtain API credentials instantly and for free via the API portal.",
+          "url": "https://api.slack.com/quickstart",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Slack Model Context Protocol integration is partner-maintained (third-party).",
+          "url": "https://slack.com/intl/en-in/help/articles/48855576908307-Guide-to-Model-Context-Protocol-in-Slack",
+          "source_type": "official_help"
+        }
+      ],
+      "confidence": "High",
+      "confidence_reason": "Comprehensive documentation and official developer guides are available for Slack APIs, authentication, and the official MCP server.",
+      "human_review_required": false,
+      "agent_notes": null,
+      "_id": 21
+    },
+    "human_verified": true,
+    "verification_notes": "Human verified. Discrepancy discovered: agent classified MCP server as Official, but it is partner-maintained (Third-party). Corrected evidence URL to official Slack help center."
   },
   {
     "original_first_pass_result": {
@@ -167,7 +213,7 @@
       "agent_notes": null,
       "_id": 61
     },
-    "verification_status": "auto_verified",
+    "verification_status": "human_verified",
     "auto_verification_result": {
       "app_name": "GitHub",
       "category": "Developer, Infra and Data platforms",
@@ -199,9 +245,65 @@
       "human_review_required": false,
       "agent_notes": "AI agents interacting with GitHub APIs must properly handle rate limits and implement least-privilege permission scopes."
     },
-    "human_ground_truth": {},
-    "human_verified": false,
-    "verification_notes": ""
+    "human_ground_truth": {
+      "app_name": "GitHub",
+      "category": "Developer, Infra and Data platforms",
+      "one_line_description": "GitHub is a web-based platform for version control and software collaboration, providing hosting for Git repositories, issue tracking, project management, and CI/CD automation.",
+      "auth_methods": [
+        "OAuth 2.0",
+        "Personal Access Tokens (PATs)",
+        "GitHub App installation access tokens"
+      ],
+      "credential_acquisition": "For Personal Access Tokens: Log in to GitHub, navigate to Settings -> Developer settings -> Personal access tokens, click 'Generate new token', select permissions and expiration, and copy the token. For OAuth/GitHub Apps: Navigate to Settings -> Developer settings -> OAuth Apps or GitHub Apps, click 'New App', fill out details, and register to receive credentials.",
+      "self_serve_status": "Self-serve",
+      "access_notes": "Access is entirely self-serve with no paid plans or approval required for standard API and token usage.",
+      "api_type": [
+        "REST",
+        "GraphQL",
+        "SDK"
+      ],
+      "api_breadth": "Very broad",
+      "api_docs_url": "https://docs.github.com/rest",
+      "mcp_available": "Yes",
+      "mcp_official": "Official",
+      "mcp_url": "https://docs.github.com/en/copilot/concepts/context/mcp",
+      "buildability_verdict": "Easy",
+      "primary_blocker": null,
+      "evidence": [
+        {
+          "claim": "GitHub supports OAuth 2.0 and Personal Access Tokens.",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Personal access tokens can be created via developer settings.",
+          "url": "https://docs.github.com/en/authentication/keeping-your-account-and-device-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "OAuth apps can be registered directly from developer settings.",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "GitHub provides REST and GraphQL APIs.",
+          "url": "https://docs.github.com/rest",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "GitHub Copilot integrates with Model Context Protocol (MCP) servers.",
+          "url": "https://docs.github.com/en/copilot/concepts/context/mcp",
+          "source_type": "official_docs"
+        }
+      ],
+      "confidence": "High",
+      "confidence_reason": "Comprehensive official documentation covers all authentication flows, credential creation steps, API endpoints, and MCP server availability.",
+      "human_review_required": false,
+      "agent_notes": null,
+      "_id": 61
+    },
+    "human_verified": true,
+    "verification_notes": "Human verified. Discrepancy discovered: agent referenced generic repository URL instead of authoritative documentation. Corrected evidence URL to GitHub Copilot MCP docs."
   },
   {
     "original_first_pass_result": {

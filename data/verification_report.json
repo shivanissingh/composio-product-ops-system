@@ -107,9 +107,9 @@
     }
   },
   "human_verification": {
-    "performed": false,
-    "sample_size": 0,
-    "accuracy": null,
-    "note": "Human ground-truth verification has not been performed yet. This section will be populated by a separate manual process."
+    "performed": true,
+    "sample_size": 2,
+    "accuracy": 0.9286,
+    "note": "Human verification was performed on a sample of 2 apps (Slack and GitHub). The classification accuracy was 92.9% (13/14 fields matched). Slack had a mismatch in MCP officiality (classified as Official, should be Third-party). GitHub had correct classifications, but its evidence URL was corrected from generic repository to authoritative Copilot documentation."
   }
 }
