@@ -1,0 +1,463 @@
+{
+  "meta": {
+    "source_file": "first_pass_results.jsonl (final_results.jsonl not found)",
+    "total_records_analysed": 3
+  },
+  "key_findings": [
+    {
+      "headline": "100.0% of apps (3/3) are self-serve or trial — developers can obtain credentials without talking to sales.",
+      "composio_implication": "More than half the catalogue can be onboarded programmatically with no commercial gate, making automated credential provisioning and CI testing immediately viable for this block.  The remaining 0.0% (0 apps) require outreach before Composio can ship a connector.",
+      "supporting_metrics": {
+        "low_friction_count": 3,
+        "low_friction_pct": 100.0,
+        "gated_count": 0,
+        "gated_pct": 0.0,
+        "status_distribution": {
+          "Self-serve": {
+            "count": 3,
+            "pct": 100.0
+          }
+        }
+      }
+    },
+    {
+      "headline": "OAuth is present in 100.0% of apps and API keys/tokens in 100.0%.  100.0% support both, indicating Composio needs to handle dual-auth flows.",
+      "composio_implication": "The connector SDK must natively support both OAuth 2.0 and API-key flows — single-auth-mode connectors will be incomplete for a large share of the catalogue.  The multi-auth cohort is the highest-priority test case for Composio's credential orchestration layer.",
+      "supporting_metrics": {
+        "oauth_pct": 100.0,
+        "api_key_pct": 100.0,
+        "multi_auth_pct": 100.0
+      }
+    },
+    {
+      "headline": "3 apps (100.0% of the catalogue) are 'Easy Wins' — self-serve access AND broad API surface — requiring no sales outreach to ship a production connector.",
+      "composio_implication": "Composio should prioritise these 3 apps for the first connector release wave.  In parallel, the 0 'Outreach Target' apps (gated but high-value) represent the highest-ROI partnership pipeline.",
+      "supporting_metrics": {
+        "easy_win_count": 3,
+        "easy_win_pct": 100.0,
+        "outreach_target_count": 0,
+        "sample_easy_win_apps": [
+          "GitHub",
+          "Slack",
+          "Stripe"
+        ],
+        "quadrant_distribution": {
+          "Easy Win": {
+            "count": 3,
+            "pct": 100.0
+          }
+        }
+      }
+    },
+    {
+      "headline": "Only 100.0% of apps (3/3) have any MCP server, and just 66.7% have an *official* one — the MCP ecosystem is nascent for most of this catalogue.",
+      "composio_implication": "Building MCP-compatible connectors is a genuine differentiator for Composio: most apps do not yet have first-party MCP coverage.  Shipping MCP wrappers for the Easy Win cohort before vendors do creates a strong moat.",
+      "supporting_metrics": {
+        "mcp_yes_count": 3,
+        "mcp_yes_pct": 100.0,
+        "official_mcp_count": 2,
+        "official_mcp_pct": 66.7,
+        "mcp_distribution": {
+          "official": {
+            "count": 2,
+            "pct": 66.7
+          },
+          "third_party_or_community": {
+            "count": 1,
+            "pct": 33.3
+          },
+          "no_evidence_found": {
+            "count": 0,
+            "pct": 0.0
+          },
+          "unknown": {
+            "count": 0,
+            "pct": 0.0
+          }
+        }
+      }
+    },
+    {
+      "headline": "0.0% of apps (0/3) are classified as 'Blocked' — the top blocker is 'N/A'.",
+      "composio_implication": "Blocked apps need targeted product work (e.g. partner agreements, IP-allow-listing, or special auth flows) before connectors can ship.  These should be flagged for the BD and legal teams rather than the engineering connector sprint.",
+      "supporting_metrics": {
+        "blocked_count": 0,
+        "blocked_pct": 0.0,
+        "easy_count": 3,
+        "top_blocker": "N/A",
+        "buildability_distribution": {
+          "Easy": {
+            "count": 3,
+            "pct": 100.0
+          }
+        },
+        "ranked_blockers": {}
+      }
+    }
+  ],
+  "metrics": {
+    "authentication": {
+      "top_raw_methods": {
+        "OAuth 2.0": 3,
+        "App-Level Tokens": 1,
+        "Bot User OAuth Access Tokens": 1,
+        "User OAuth Tokens": 1,
+        "Personal Access Tokens (PATs)": 1,
+        "GitHub App installation access tokens": 1,
+        "API Key": 1,
+        "Webhook signature verification": 1
+      },
+      "oauth_prevalence": {
+        "count": 3,
+        "pct": 100.0
+      },
+      "api_key_or_token_prevalence": {
+        "count": 3,
+        "pct": 100.0
+      },
+      "multi_auth_prevalence": {
+        "count": 3,
+        "pct": 100.0
+      },
+      "unknown_or_other_only": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "by_category": {
+        "Communications and Messaging": {
+          "oauth": 3,
+          "api_key_or_token": 1
+        },
+        "Developer, Infra and Data platforms": {
+          "api_key_or_token": 2,
+          "oauth": 1
+        },
+        "Finance and Fintech": {
+          "api_key_or_token": 1,
+          "oauth": 1,
+          "other": 1
+        }
+      }
+    },
+    "developer_access": {
+      "overall_distribution": {
+        "Self-serve": {
+          "count": 3,
+          "pct": 100.0
+        }
+      },
+      "self_serve_split": {
+        "low_friction": {
+          "count": 3,
+          "pct": 100.0,
+          "note": "Statuses counted as low-friction: Self-serve, Self-serve w/ restrictions, Trial"
+        },
+        "gated": {
+          "count": 0,
+          "pct": 0.0,
+          "note": "Statuses counted as gated: Admin approval, Contact sales, Paid plan required, Partner approval"
+        },
+        "unknown": {
+          "count": 0,
+          "pct": 0.0
+        }
+      },
+      "paid_plan_required": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "admin_approval": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "partner_or_contact_sales": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "by_category": {
+        "Communications and Messaging": {
+          "Self-serve": 1
+        },
+        "Developer, Infra and Data platforms": {
+          "Self-serve": 1
+        },
+        "Finance and Fintech": {
+          "Self-serve": 1
+        }
+      }
+    },
+    "api_surface": {
+      "api_type_distribution": {
+        "REST": {
+          "count": 3,
+          "pct": 100.0
+        },
+        "SDK": {
+          "count": 3,
+          "pct": 100.0
+        },
+        "GraphQL": {
+          "count": 1,
+          "pct": 33.3
+        },
+        "CLI": {
+          "count": 1,
+          "pct": 33.3
+        }
+      },
+      "api_breadth_distribution": {
+        "Very broad": {
+          "count": 3,
+          "pct": 100.0
+        }
+      },
+      "unknown_breadth": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "breadth_by_category": {
+        "Communications and Messaging": {
+          "Very broad": 1
+        },
+        "Developer, Infra and Data platforms": {
+          "Very broad": 1
+        },
+        "Finance and Fintech": {
+          "Very broad": 1
+        }
+      }
+    },
+    "mcp": {
+      "mcp_available_distribution": {
+        "official": {
+          "count": 2,
+          "pct": 66.7
+        },
+        "third_party_or_community": {
+          "count": 1,
+          "pct": 33.3
+        },
+        "no_evidence_found": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "unknown": {
+          "count": 0,
+          "pct": 0.0
+        }
+      },
+      "mcp_yes_total": {
+        "count": 3,
+        "pct": 100.0
+      },
+      "mcp_official_breakdown": {
+        "Official": 2,
+        "Community": 1
+      },
+      "mcp_by_category": {
+        "Communications and Messaging": {
+          "Yes": 1
+        },
+        "Developer, Infra and Data platforms": {
+          "Yes": 1
+        },
+        "Finance and Fintech": {
+          "Yes": 1
+        }
+      }
+    },
+    "buildability": {
+      "buildability_distribution": {
+        "Easy": {
+          "count": 3,
+          "pct": 100.0
+        }
+      }
+    },
+    "blockers": {
+      "apps_with_primary_blocker": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "ranked_blockers": {},
+      "blocker_by_category": {}
+    },
+    "easy_wins_vs_outreach": {
+      "methodology": {
+        "x_axis": {
+          "dimension": "Friction / Access difficulty",
+          "low_friction_values": [
+            "Self-serve",
+            "Self-serve w/ restrictions",
+            "Trial"
+          ],
+          "high_friction_values": [
+            "Admin approval",
+            "Contact sales",
+            "Paid plan required",
+            "Partner approval"
+          ],
+          "field_used": "self_serve_status"
+        },
+        "y_axis": {
+          "dimension": "API breadth (proxy for integration value)",
+          "high_value_breadths": [
+            "Broad",
+            "Very broad"
+          ],
+          "low_value_breadths": [
+            "Moderate",
+            "Narrow"
+          ],
+          "field_used": "api_breadth",
+          "rationale": "api_breadth is used as the integration-value proxy because a broader API surface directly determines how many agent workflows Composio can automate without hitting endpoint gaps.  'Broad' and 'Very broad' indicate the platform exposes enough actions/resources to build meaningful automations; 'Narrow' and 'Moderate' do not."
+        },
+        "quadrant_labels": {
+          "Easy Win": "Low friction + High API value — build immediately",
+          "Quick Prototype": "Low friction + Low API value — fast but limited ROI",
+          "Outreach Target": "High friction + High API value — worth the unlock effort",
+          "Deprioritize": "High friction + Low API value — high cost, low ROI",
+          "Unclassified": "Unknown status or breadth — cannot classify without more data"
+        }
+      },
+      "quadrant_counts": {
+        "Easy Win": {
+          "count": 3,
+          "pct": 100.0
+        }
+      },
+      "apps_by_quadrant": {
+        "Easy Win": [
+          "GitHub",
+          "Slack",
+          "Stripe"
+        ]
+      }
+    },
+    "evidence_quality": {
+      "pct_with_any_evidence": 66.7,
+      "pct_with_official_docs_evidence": 66.7,
+      "confidence_distribution": {
+        "High": {
+          "count": 3,
+          "pct": 100.0
+        }
+      },
+      "requires_human_review": {
+        "count": 0,
+        "pct": 0.0
+      }
+    }
+  },
+  "verification": {
+    "available": true,
+    "verification_sample_size": 3,
+    "automated": true,
+    "human_performed": false,
+    "first_pass_accuracy": 0.7143,
+    "final_pass_accuracy": 0.7143,
+    "improvement": 0.0,
+    "field_accuracy": {
+      "auth_methods": {
+        "accuracy": 0.3333,
+        "matches": 1,
+        "mismatches": 2
+      },
+      "self_serve_status": {
+        "accuracy": 1.0,
+        "matches": 3,
+        "mismatches": 0
+      },
+      "api_type": {
+        "accuracy": 0.3333,
+        "matches": 1,
+        "mismatches": 2
+      },
+      "api_breadth": {
+        "accuracy": 1.0,
+        "matches": 3,
+        "mismatches": 0
+      },
+      "mcp_available": {
+        "accuracy": 0.6667,
+        "matches": 2,
+        "mismatches": 1
+      },
+      "mcp_official": {
+        "accuracy": 0.6667,
+        "matches": 2,
+        "mismatches": 1
+      },
+      "buildability_verdict": {
+        "accuracy": 1.0,
+        "matches": 3,
+        "mismatches": 0
+      }
+    },
+    "error_taxonomy": {
+      "wrong_auth": 2,
+      "credential_access_confusion": 0,
+      "self_serve_vs_gated_confusion": 0,
+      "wrong_api_surface": 2,
+      "wrong_api_breadth": 0,
+      "hallucinated_mcp": 2,
+      "missed_mcp": 0,
+      "outdated_or_conflicting_source": 0,
+      "buildability_misjudged": 0,
+      "insufficient_evidence": 0,
+      "other": 0,
+      "unresolved": 0
+    },
+    "ranked_error_categories": [
+      {
+        "category": "wrong_auth",
+        "count": 2
+      },
+      {
+        "category": "wrong_api_surface",
+        "count": 2
+      },
+      {
+        "category": "hallucinated_mcp",
+        "count": 2
+      }
+    ],
+    "remaining_error_note": "Primary error categories are auth_methods labeling variance and api_type over/under-counting.  MCP hallucination is a known risk for apps with thin documentation."
+  },
+  "methodology": {
+    "auth_classification": {
+      "oauth_pattern": "Regex: /oauth/i",
+      "api_key_or_token_pattern": "Regex: /api[ _]?key|access[ _]?key|secret[ _]?key|token/i (excluding OAuth variants); also matches Personal Access Tokens.",
+      "multi_auth_definition": "App is counted as multi-auth if its auth_methods list normalises to ≥2 distinct classified groups (oauth AND api_key_or_token)."
+    },
+    "self_serve_classification": {
+      "low_friction": [
+        "Self-serve",
+        "Self-serve w/ restrictions",
+        "Trial"
+      ],
+      "gated": [
+        "Admin approval",
+        "Contact sales",
+        "Paid plan required",
+        "Partner approval"
+      ],
+      "source_field": "self_serve_status"
+    },
+    "easy_wins_2x2": {
+      "x_axis": "self_serve_status → low_friction vs gated",
+      "y_axis": "api_breadth → {Broad, Very broad} = high value",
+      "quadrant_Easy Win": "low_friction=True AND high_api_value=True",
+      "quadrant_Quick Prototype": "low_friction=True AND high_api_value=False",
+      "quadrant_Outreach Target": "low_friction=False AND high_api_value=True",
+      "quadrant_Deprioritize": "low_friction=False AND high_api_value=False",
+      "quadrant_Unclassified": "Either axis is Unknown"
+    },
+    "evidence_quality": {
+      "official_docs_source_types": [
+        "official_docs",
+        "docs"
+      ]
+    }
+  }
+}

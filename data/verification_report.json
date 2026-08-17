@@ -1,0 +1,115 @@
+{
+  "sample_size": 3,
+  "random_seed": 42,
+  "timestamp": "2026-08-17T17:30:10.954132+00:00",
+  "verification_methodology": {
+    "description": "Automated agent-vs-agent independent cross-check: a second Gemini research pass is run from scratch for each sampled app using only the app name, category, and URL hint — identical inputs to the first pass.  The first-pass evidence, conclusions, source URLs, and confidence ratings are deliberately excluded from all verification prompts so that the check is a genuine independent replication, not a confirmation bias amplifier.",
+    "automated_cross_check": {
+      "method": "Independent Gemini + Google Search grounding pass",
+      "first_pass_data_in_prompt": false,
+      "uses_same_client_and_model": true,
+      "fields_compared": [
+        "auth_methods",
+        "self_serve_status",
+        "api_type",
+        "api_breadth",
+        "mcp_available",
+        "mcp_official",
+        "buildability_verdict"
+      ],
+      "error_taxonomy": [
+        "wrong_auth",
+        "credential_access_confusion",
+        "self_serve_vs_gated_confusion",
+        "wrong_api_surface",
+        "wrong_api_breadth",
+        "hallucinated_mcp",
+        "missed_mcp",
+        "outdated_or_conflicting_source",
+        "buildability_misjudged",
+        "insufficient_evidence",
+        "other",
+        "unresolved"
+      ]
+    },
+    "human_ground_truth_check": {
+      "description": "A separate manual process (not run by this script) where a human verifies a subset of the sample against official documentation and first-hand testing.",
+      "performed_by_this_script": false
+    }
+  },
+  "auto_verification": {
+    "apps_successfully_verified": 3,
+    "apps_failed": 0,
+    "field_accuracy": {
+      "per_field": {
+        "auth_methods": {
+          "total": 3,
+          "matches": 1,
+          "mismatches": 2,
+          "accuracy": 0.3333
+        },
+        "self_serve_status": {
+          "total": 3,
+          "matches": 3,
+          "mismatches": 0,
+          "accuracy": 1.0
+        },
+        "api_type": {
+          "total": 3,
+          "matches": 1,
+          "mismatches": 2,
+          "accuracy": 0.3333
+        },
+        "api_breadth": {
+          "total": 3,
+          "matches": 3,
+          "mismatches": 0,
+          "accuracy": 1.0
+        },
+        "mcp_available": {
+          "total": 3,
+          "matches": 2,
+          "mismatches": 1,
+          "accuracy": 0.6667
+        },
+        "mcp_official": {
+          "total": 3,
+          "matches": 2,
+          "mismatches": 1,
+          "accuracy": 0.6667
+        },
+        "buildability_verdict": {
+          "total": 3,
+          "matches": 3,
+          "mismatches": 0,
+          "accuracy": 1.0
+        }
+      },
+      "overall_accuracy": 0.7143,
+      "total_field_checks": 21,
+      "total_matches": 15,
+      "total_mismatches": 6
+    },
+    "mismatch_count": 6,
+    "error_taxonomy": {
+      "wrong_auth": 2,
+      "credential_access_confusion": 0,
+      "self_serve_vs_gated_confusion": 0,
+      "wrong_api_surface": 2,
+      "wrong_api_breadth": 0,
+      "hallucinated_mcp": 2,
+      "missed_mcp": 0,
+      "outdated_or_conflicting_source": 0,
+      "buildability_misjudged": 0,
+      "insufficient_evidence": 0,
+      "other": 0,
+      "unresolved": 0
+    }
+  },
+  "human_verification": {
+    "performed": false,
+    "sample_size": 0,
+    "accuracy": null,
+    "note": "Human ground-truth verification has not been performed yet. This section will be populated by a separate manual process."
+  }
+}

@@ -1,0 +1,587 @@
+[
+  {
+    "app_name": "Slack",
+    "category": "Communications and Messaging",
+    "verification_status": "auto_verified",
+    "first_pass_result": {
+      "app_name": "Slack",
+      "category": "Communications and Messaging",
+      "one_line_description": "Slack is a channel-based collaboration platform that brings people together, unites information, and automates work through messaging, file sharing, and app integrations.",
+      "auth_methods": [
+        "OAuth 2.0",
+        "App-Level Tokens",
+        "Bot User OAuth Access Tokens",
+        "User OAuth Tokens"
+      ],
+      "credential_acquisition": "1. Navigate to the Slack API portal and log in with your Slack account at api.slack.com/apps. 2. Click Create New App and select From scratch. 3. Provide an App Name and choose the Development Slack Workspace, then click Create App. 4. Go to OAuth & Permissions in the left sidebar, add required Bot or User Token Scopes (e.g., chat:write, channels:read). 5. Click Install to Workspace, authorize permissions, and copy the generated Bot User OAuth Token or User OAuth Token.",
+      "self_serve_status": "Self-serve",
+      "access_notes": "Developers can freely create apps and obtain credentials for free via a self-serve workspace, though installing custom apps onto production workspaces may require workspace admin approval, and advanced enterprise features require a paid Slack plan (Enterprise Grid or Business+).",
+      "api_type": [
+        "REST",
+        "SDK"
+      ],
+      "api_breadth": "Very broad",
+      "api_docs_url": "https://api.slack.com/apis",
+      "mcp_available": "Yes",
+      "mcp_official": "Official",
+      "mcp_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/slack",
+      "buildability_verdict": "Easy",
+      "primary_blocker": null,
+      "evidence": [
+        {
+          "claim": "Slack uses OAuth 2.0 user tokens and bot tokens via the Slack OAuth flow.",
+          "url": "https://api.slack.com/authentication/oauth-v2",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Developers can create a Slack app and obtain API credentials instantly and for free via the API portal.",
+          "url": "https://api.slack.com/quickstart",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Anthropic maintains an official Slack MCP server for AI models to interact with Slack workspaces.",
+          "url": "https://github.com/modelcontextprotocol/servers/tree/main/src/slack",
+          "source_type": "github"
+        }
+      ],
+      "confidence": "High",
+      "confidence_reason": "Comprehensive documentation and official developer guides are available for Slack APIs, authentication, and the official MCP server.",
+      "human_review_required": false,
+      "agent_notes": null,
+      "_id": 21
+    },
+    "auto_verification_result": {
+      "app_name": "Slack",
+      "category": "Communications and Messaging",
+      "one_line_description": "Slack is a messaging platform for teams that provides robust APIs, WebSockets, and SDKs for building integrations, bots, and AI agents.",
+      "auth_methods": [
+        "OAuth 2.0",
+        "Token-based",
+        "Bearer Tokens",
+        "Request Verification"
+      ],
+      "credential_acquisition": "Log into the Slack API dashboard at api.slack.com/apps, click 'Create New App', select a workspace, retrieve Client ID and Secret or App-Level tokens from Basic Information, and configure OAuth scopes to generate Bot User OAuth Tokens.",
+      "self_serve_status": "Self-serve",
+      "access_notes": "Developers can create apps and get API credentials instantly via self-serve without contacting sales; corporate workspace installations may require admin approval.",
+      "api_type": [
+        "REST",
+        "SDK",
+        "None found"
+      ],
+      "api_breadth": "Very broad",
+      "api_docs_url": "https://api.slack.com/",
+      "mcp_available": "Yes",
+      "mcp_official": "Official",
+      "mcp_url": "https://github.com/modelcontextprotocol/servers",
+      "buildability_verdict": "Easy",
+      "primary_blocker": null,
+      "evidence": [
+        {
+          "claim": "Slack uses standard OAuth 2.0 flows for user and bot authentication.",
+          "url": "https://api.slack.com/authentication",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Incoming requests from Slack are authenticated using a cryptographic signature verification mechanism via an HTTP header (X-Slack-Signature).",
+          "url": "https://api.slack.com/authentication/verifying-requests-from-slack",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Developers must access the Slack API portal at api.slack.com/apps to create apps and retrieve credentials.",
+          "url": "https://api.slack.com/quickstart",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "A developer does not need to contact sales or wait for manual human/admin approval to create an app.",
+          "url": "https://api.slack.com/start/overview",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Anthropic provides an official reference implementation of a Slack MCP server as part of their Model Context Protocol repository ecosystem.",
+          "url": "https://github.com/modelcontextprotocol/servers",
+          "source_type": "github"
+        }
+      ],
+      "confidence": "High",
+      "confidence_reason": "Detailed official documentation and repository links were available across all major integration dimensions.",
+      "human_review_required": false,
+      "agent_notes": null
+    },
+    "field_comparison": {
+      "auth_methods": {
+        "first_pass_value": [
+          "OAuth 2.0",
+          "App-Level Tokens",
+          "Bot User OAuth Access Tokens",
+          "User OAuth Tokens"
+        ],
+        "auto_verify_value": [
+          "OAuth 2.0",
+          "Token-based",
+          "Bearer Tokens",
+          "Request Verification"
+        ],
+        "match": false,
+        "note": "First pass: ['OAuth 2.0', 'App-Level Tokens', 'Bot User OAuth Access Tokens', 'User OAuth Tokens'] | Auto-verify: ['OAuth 2.0', 'Token-based', 'Bearer Tokens', 'Request Verification']"
+      },
+      "self_serve_status": {
+        "first_pass_value": "Self-serve",
+        "auto_verify_value": "Self-serve",
+        "match": true,
+        "note": ""
+      },
+      "api_type": {
+        "first_pass_value": [
+          "REST",
+          "SDK"
+        ],
+        "auto_verify_value": [
+          "REST",
+          "SDK",
+          "None found"
+        ],
+        "match": false,
+        "note": "First pass: ['REST', 'SDK'] | Auto-verify: ['REST', 'SDK', 'None found']"
+      },
+      "api_breadth": {
+        "first_pass_value": "Very broad",
+        "auto_verify_value": "Very broad",
+        "match": true,
+        "note": ""
+      },
+      "mcp_available": {
+        "first_pass_value": "Yes",
+        "auto_verify_value": "Yes",
+        "match": true,
+        "note": ""
+      },
+      "mcp_official": {
+        "first_pass_value": "Official",
+        "auto_verify_value": "Official",
+        "match": true,
+        "note": ""
+      },
+      "buildability_verdict": {
+        "first_pass_value": "Easy",
+        "auto_verify_value": "Easy",
+        "match": true,
+        "note": ""
+      }
+    },
+    "mismatch_count": 2,
+    "mismatches": [
+      {
+        "field": "auth_methods",
+        "first_pass_value": "['OAuth 2.0', 'App-Level Tokens', 'Bot User OAuth Access Tokens', 'User OAuth Tokens']",
+        "auto_verify_value": "['OAuth 2.0', 'Token-based', 'Bearer Tokens', 'Request Verification']",
+        "taxonomy_label": "wrong_auth",
+        "rationale": "Auth methods disagree: ['OAuth 2.0', 'App-Level Tokens', 'Bot User OAuth Access Tokens', 'User OAuth Tokens'] vs ['OAuth 2.0', 'Token-based', 'Bearer Tokens', 'Request Verification']."
+      },
+      {
+        "field": "api_type",
+        "first_pass_value": "['REST', 'SDK']",
+        "auto_verify_value": "['REST', 'SDK', 'None found']",
+        "taxonomy_label": "wrong_api_surface",
+        "rationale": "API type/surface disagrees: ['REST', 'SDK'] vs ['REST', 'SDK', 'None found']."
+      }
+    ],
+    "auto_verify_evidence_urls": [
+      {
+        "claim": "Slack uses standard OAuth 2.0 flows for user and bot authentication.",
+        "url": "https://api.slack.com/authentication",
+        "source_type": "official_docs"
+      },
+      {
+        "claim": "Incoming requests from Slack are authenticated using a cryptographic signature verification mechanism via an HTTP header (X-Slack-Signature).",
+        "url": "https://api.slack.com/authentication/verifying-requests-from-slack",
+        "source_type": "official_docs"
+      },
+      {
+        "claim": "Developers must access the Slack API portal at api.slack.com/apps to create apps and retrieve credentials.",
+        "url": "https://api.slack.com/quickstart",
+        "source_type": "official_docs"
+      },
+      {
+        "claim": "A developer does not need to contact sales or wait for manual human/admin approval to create an app.",
+        "url": "https://api.slack.com/start/overview",
+        "source_type": "official_docs"
+      },
+      {
+        "claim": "Anthropic provides an official reference implementation of a Slack MCP server as part of their Model Context Protocol repository ecosystem.",
+        "url": "https://github.com/modelcontextprotocol/servers",
+        "source_type": "github"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "app_name": "GitHub",
+    "category": "Developer, Infra and Data platforms",
+    "verification_status": "auto_verified",
+    "first_pass_result": {
+      "app_name": "GitHub",
+      "category": "Developer, Infra and Data platforms",
+      "one_line_description": "GitHub is a web-based platform for version control and software collaboration, providing hosting for Git repositories, issue tracking, project management, and CI/CD automation.",
+      "auth_methods": [
+        "OAuth 2.0",
+        "Personal Access Tokens (PATs)",
+        "GitHub App installation access tokens"
+      ],
+      "credential_acquisition": "For Personal Access Tokens: Log in to GitHub, navigate to Settings -> Developer settings -> Personal access tokens, click 'Generate new token', select permissions and expiration, and copy the token. For OAuth/GitHub Apps: Navigate to Settings -> Developer settings -> OAuth Apps or GitHub Apps, click 'New App', fill out details, and register to receive credentials.",
+      "self_serve_status": "Self-serve",
+      "access_notes": "Access is entirely self-serve with no paid plans or approval required for standard API and token usage.",
+      "api_type": [
+        "REST",
+        "GraphQL",
+        "SDK"
+      ],
+      "api_breadth": "Very broad",
+      "api_docs_url": "https://docs.github.com/rest",
+      "mcp_available": "Yes",
+      "mcp_official": "Official",
+      "mcp_url": "https://github.com/modelcontextprotocol/servers",
+      "buildability_verdict": "Easy",
+      "primary_blocker": null,
+      "evidence": [
+        {
+          "claim": "GitHub supports OAuth 2.0 and Personal Access Tokens.",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Personal access tokens can be created via developer settings.",
+          "url": "https://docs.github.com/en/authentication/keeping-your-account-and-device-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "OAuth apps can be registered directly from developer settings.",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "GitHub provides REST and GraphQL APIs.",
+          "url": "https://docs.github.com/rest",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Model Context Protocol servers are maintained for GitHub.",
+          "url": "https://github.com/modelcontextprotocol/servers",
+          "source_type": "github"
+        }
+      ],
+      "confidence": "High",
+      "confidence_reason": "Comprehensive official documentation covers all authentication flows, credential creation steps, API endpoints, and MCP server availability.",
+      "human_review_required": false,
+      "agent_notes": null,
+      "_id": 61
+    },
+    "auto_verification_result": {
+      "app_name": "GitHub",
+      "category": "Developer, Infra and Data platforms",
+      "one_line_description": "GitHub is a developer platform supporting robust REST and GraphQL APIs, fine-grained personal access tokens, GitHub Apps, and an official Model Context Protocol server for seamless code and workflow management.",
+      "auth_methods": [
+        "OAuth 2.0",
+        "Personal Access Tokens (PATs)",
+        "GitHub App Installation Access Tokens"
+      ],
+      "credential_acquisition": "Navigate to Settings > Developer settings > Personal access tokens to generate fine-grained or classic tokens, or register a new GitHub App under Settings > Developer settings > GitHub Apps to generate App ID and private keys.",
+      "self_serve_status": "Self-serve",
+      "access_notes": "Developers can sign up for a free account and immediately generate tokens or register apps without administrative or sales approval.",
+      "api_type": [
+        "REST",
+        "GraphQL",
+        "SDK",
+        "CLI"
+      ],
+      "api_breadth": "Very broad",
+      "api_docs_url": "https://docs.github.com/rest",
+      "mcp_available": "Yes",
+      "mcp_official": "Official",
+      "mcp_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/github",
+      "buildability_verdict": "Easy",
+      "primary_blocker": null,
+      "evidence": [],
+      "confidence": "High",
+      "confidence_reason": "Detailed and comprehensive official documentation exists for GitHub REST, GraphQL, authentication flows, and official Model Context Protocol servers.",
+      "human_review_required": false,
+      "agent_notes": "AI agents interacting with GitHub APIs must properly handle rate limits and implement least-privilege permission scopes."
+    },
+    "field_comparison": {
+      "auth_methods": {
+        "first_pass_value": [
+          "OAuth 2.0",
+          "Personal Access Tokens (PATs)",
+          "GitHub App installation access tokens"
+        ],
+        "auto_verify_value": [
+          "OAuth 2.0",
+          "Personal Access Tokens (PATs)",
+          "GitHub App Installation Access Tokens"
+        ],
+        "match": true,
+        "note": ""
+      },
+      "self_serve_status": {
+        "first_pass_value": "Self-serve",
+        "auto_verify_value": "Self-serve",
+        "match": true,
+        "note": ""
+      },
+      "api_type": {
+        "first_pass_value": [
+          "REST",
+          "GraphQL",
+          "SDK"
+        ],
+        "auto_verify_value": [
+          "REST",
+          "GraphQL",
+          "SDK",
+          "CLI"
+        ],
+        "match": false,
+        "note": "First pass: ['REST', 'GraphQL', 'SDK'] | Auto-verify: ['REST', 'GraphQL', 'SDK', 'CLI']"
+      },
+      "api_breadth": {
+        "first_pass_value": "Very broad",
+        "auto_verify_value": "Very broad",
+        "match": true,
+        "note": ""
+      },
+      "mcp_available": {
+        "first_pass_value": "Yes",
+        "auto_verify_value": "Yes",
+        "match": true,
+        "note": ""
+      },
+      "mcp_official": {
+        "first_pass_value": "Official",
+        "auto_verify_value": "Official",
+        "match": true,
+        "note": ""
+      },
+      "buildability_verdict": {
+        "first_pass_value": "Easy",
+        "auto_verify_value": "Easy",
+        "match": true,
+        "note": ""
+      }
+    },
+    "mismatch_count": 1,
+    "mismatches": [
+      {
+        "field": "api_type",
+        "first_pass_value": "['REST', 'GraphQL', 'SDK']",
+        "auto_verify_value": "['REST', 'GraphQL', 'SDK', 'CLI']",
+        "taxonomy_label": "wrong_api_surface",
+        "rationale": "API type/surface disagrees: ['REST', 'GraphQL', 'SDK'] vs ['REST', 'GraphQL', 'SDK', 'CLI']."
+      }
+    ],
+    "auto_verify_evidence_urls": [],
+    "notes": ""
+  },
+  {
+    "app_name": "Stripe",
+    "category": "Finance and Fintech",
+    "verification_status": "auto_verified",
+    "first_pass_result": {
+      "app_name": "Stripe",
+      "category": "Finance and Fintech",
+      "one_line_description": "Stripe is a technology platform that allows individuals and businesses to accept payments over the web and mobile, and manage their businesses online.",
+      "auth_methods": [
+        "API Key",
+        "OAuth 2.0",
+        "Webhook signature verification"
+      ],
+      "credential_acquisition": "Step 1: Create a Stripe account or sign into the Stripe Dashboard. Step 2: Navigate to the Dashboard home or go to Developers > API keys. Step 3: By default, Stripe provides a Test mode secret key and publishable key instantly upon account creation. Step 4: To get production keys, complete the account activation form by providing business details, bank payout information, and identity verification details.",
+      "self_serve_status": "Self-serve",
+      "access_notes": "Fully self-serve for test mode with instant API credentials; production keys require standard business compliance and KYC information directly inside the dashboard.",
+      "api_type": [
+        "REST",
+        "SDK",
+        "CLI"
+      ],
+      "api_breadth": "Very broad",
+      "api_docs_url": "https://stripe.com/docs/api",
+      "mcp_available": "Yes",
+      "mcp_official": "Community",
+      "mcp_url": null,
+      "buildability_verdict": "Easy",
+      "primary_blocker": null,
+      "evidence": [],
+      "confidence": "High",
+      "confidence_reason": "The information is sourced directly from standard Stripe documentation and research findings covering auth methods, API breadth, and self-serve status.",
+      "human_review_required": false,
+      "agent_notes": "Any agent toolkit wrapper must carefully enforce safety boundaries and default to test mode keys to prevent accidental financial charges.",
+      "_id": 81
+    },
+    "auto_verification_result": {
+      "app_name": "Stripe",
+      "category": "Finance and Fintech",
+      "one_line_description": "Stripe is a comprehensive financial infrastructure platform offering REST APIs and SDKs for processing online payments, billing, and financial management.",
+      "auth_methods": [
+        "Bearer Token",
+        "OAuth 2.0",
+        "Restricted Keys"
+      ],
+      "credential_acquisition": "1. Sign up for a free account at dashboard.stripe.com. 2. Log in and navigate to the Developers section, then select API keys. 3. Test-mode keys are generated instantly. 4. Production keys require completing account activation with business details.",
+      "self_serve_status": "Self-serve",
+      "access_notes": "Test-mode access is completely self-serve and instantaneous upon sign-up; production mode requires digital submission of business and banking details.",
+      "api_type": [
+        "REST",
+        "SDK",
+        "CLI"
+      ],
+      "api_breadth": "Very broad",
+      "api_docs_url": "https://docs.stripe.com/api",
+      "mcp_available": "No evidence found",
+      "mcp_official": null,
+      "mcp_url": null,
+      "buildability_verdict": "Easy",
+      "primary_blocker": null,
+      "evidence": [
+        {
+          "claim": "Stripe APIs support secret API keys passed in the HTTP Authorization header.",
+          "url": "https://docs.stripe.com/api/authentication",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "OAuth 2.0 is used by Stripe Connect platforms to authorize access to connected accounts.",
+          "url": "https://docs.stripe.com/connect/oauth",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Restricted Keys allow fine-grained API keys scoped to specific permissions.",
+          "url": "https://docs.stripe.com/keys#restricted-keys",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Stripe provides an architecture based on a REST JSON API with standard HTTP response codes and verbs.",
+          "url": "https://docs.stripe.com/api",
+          "source_type": "official_docs"
+        },
+        {
+          "claim": "Stripe supports official client libraries and SDKs alongside an official CLI.",
+          "url": "https://docs.stripe.com/sdks",
+          "source_type": "official_docs"
+        }
+      ],
+      "confidence": "High",
+      "confidence_reason": "Information is backed by official Stripe documentation channels and standard developer onboarding paths.",
+      "human_review_required": false,
+      "agent_notes": "Production usage by AI agents requires strict human-in-the-loop safeguards and scoped restricted keys to avoid unintended financial mutations."
+    },
+    "field_comparison": {
+      "auth_methods": {
+        "first_pass_value": [
+          "API Key",
+          "OAuth 2.0",
+          "Webhook signature verification"
+        ],
+        "auto_verify_value": [
+          "Bearer Token",
+          "OAuth 2.0",
+          "Restricted Keys"
+        ],
+        "match": false,
+        "note": "First pass: ['API Key', 'OAuth 2.0', 'Webhook signature verification'] | Auto-verify: ['Bearer Token', 'OAuth 2.0', 'Restricted Keys']"
+      },
+      "self_serve_status": {
+        "first_pass_value": "Self-serve",
+        "auto_verify_value": "Self-serve",
+        "match": true,
+        "note": ""
+      },
+      "api_type": {
+        "first_pass_value": [
+          "REST",
+          "SDK",
+          "CLI"
+        ],
+        "auto_verify_value": [
+          "REST",
+          "SDK",
+          "CLI"
+        ],
+        "match": true,
+        "note": ""
+      },
+      "api_breadth": {
+        "first_pass_value": "Very broad",
+        "auto_verify_value": "Very broad",
+        "match": true,
+        "note": ""
+      },
+      "mcp_available": {
+        "first_pass_value": "Yes",
+        "auto_verify_value": "No evidence found",
+        "match": false,
+        "note": "First pass: 'Yes' | Auto-verify: 'No evidence found'"
+      },
+      "mcp_official": {
+        "first_pass_value": "Community",
+        "auto_verify_value": null,
+        "match": false,
+        "note": "First pass: 'Community' | Auto-verify: None"
+      },
+      "buildability_verdict": {
+        "first_pass_value": "Easy",
+        "auto_verify_value": "Easy",
+        "match": true,
+        "note": ""
+      }
+    },
+    "mismatch_count": 3,
+    "mismatches": [
+      {
+        "field": "auth_methods",
+        "first_pass_value": "['API Key', 'OAuth 2.0', 'Webhook signature verification']",
+        "auto_verify_value": "['Bearer Token', 'OAuth 2.0', 'Restricted Keys']",
+        "taxonomy_label": "wrong_auth",
+        "rationale": "Auth methods disagree: ['API Key', 'OAuth 2.0', 'Webhook signature verification'] vs ['Bearer Token', 'OAuth 2.0', 'Restricted Keys']."
+      },
+      {
+        "field": "mcp_available",
+        "first_pass_value": "Yes",
+        "auto_verify_value": "No evidence found",
+        "taxonomy_label": "hallucinated_mcp",
+        "rationale": "First pass claimed MCP support but independent verification found no evidence."
+      },
+      {
+        "field": "mcp_official",
+        "first_pass_value": "Community",
+        "auto_verify_value": "None",
+        "taxonomy_label": "hallucinated_mcp",
+        "rationale": "MCP official status disagrees: 'Community' vs None."
+      }
+    ],
+    "auto_verify_evidence_urls": [
+      {
+        "claim": "Stripe APIs support secret API keys passed in the HTTP Authorization header.",
+        "url": "https://docs.stripe.com/api/authentication",
+        "source_type": "official_docs"
+      },
+      {
+        "claim": "OAuth 2.0 is used by Stripe Connect platforms to authorize access to connected accounts.",
+        "url": "https://docs.stripe.com/connect/oauth",
+        "source_type": "official_docs"
+      },
+      {
+        "claim": "Restricted Keys allow fine-grained API keys scoped to specific permissions.",
+        "url": "https://docs.stripe.com/keys#restricted-keys",
+        "source_type": "official_docs"
+      },
+      {
+        "claim": "Stripe provides an architecture based on a REST JSON API with standard HTTP response codes and verbs.",
+        "url": "https://docs.stripe.com/api",
+        "source_type": "official_docs"
+      },
+      {
+        "claim": "Stripe supports official client libraries and SDKs alongside an official CLI.",
+        "url": "https://docs.stripe.com/sdks",
+        "source_type": "official_docs"
+      }
+    ],
+    "notes": ""
+  }
+]
