@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>App Intelligence — Mapping Agent Readiness</title>
-  <meta name="description" content="Product Ops case study mapping the agent-readiness of 100 applications for Composio tool-use." />
+  <title>Composio App Intelligence — 100-App Agent Readiness Audit</title>
+  <meta name="description" content="AI Product Ops case study auditing 100 applications for Composio agent toolkits, auth requirements, and MCP server availability." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -17,7 +17,7 @@
       --border: #1e293b;
       --border-highlight: #334155;
       --text: #f8fafc;
-      --text-muted: #94a3b8;
+      --text-muted: #9ca3af;
       --text-dim: #64748b;
       --primary: #6366f1;
       --primary-light: #818cf8;
@@ -35,6 +35,10 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -61,7 +65,80 @@
       color: var(--text);
     }
 
-    /* ── Layout ── */
+    /* ── Sticky Navbar ── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(7, 9, 14, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-highlight);
+      padding: 14px 0;
+    }
+
+    .navbar-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--primary-light);
+    }
+
+    .nav-pill {
+      font-size: 11px;
+      font-family: "JetBrains Mono", monospace;
+      background: var(--primary-glow);
+      color: var(--primary-light);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── Layout Container ── */
     .container {
       max-width: 1120px;
       margin: 0 auto;
@@ -70,52 +147,26 @@
 
     /* ── Executive Hero ── */
     .hero-wrapper {
-      padding: 48px 0 40px;
+      padding: 40px 0 36px;
       border-bottom: 1px solid var(--border-highlight);
       margin-bottom: 48px;
     }
 
-    .hero-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 28px;
-    }
-
-    .brand-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border-highlight);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
       color: var(--primary-light);
       text-transform: uppercase;
-    }
-
-    .brand-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 8px var(--success);
-    }
-
-    .hero-meta-tag {
-      font-size: 12px;
-      color: var(--text-dim);
-      font-family: "JetBrains Mono", monospace;
+      margin-bottom: 8px;
     }
 
     h1 {
-      font-size: 40px;
+      font-size: 38px;
       font-weight: 800;
       letter-spacing: -0.03em;
-      line-height: 1.15;
+      line-height: 1.18;
       margin-bottom: 12px;
       color: var(--text);
       background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
@@ -124,17 +175,18 @@
     }
 
     .hero-subtitle {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
-      color: var(--primary-light);
+      color: var(--text-muted);
       letter-spacing: -0.01em;
       margin-bottom: 24px;
+      max-width: 820px;
     }
 
     .hero-abstract {
       background: var(--surface);
       border: 1px solid var(--border-highlight);
-      border-left: 3px solid var(--primary);
+      border-left: 4px solid var(--primary);
       border-radius: var(--radius);
       padding: 24px;
       margin-bottom: 32px;
@@ -142,10 +194,10 @@
 
     .hero-abstract-title {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--text-dim);
+      color: var(--primary-light);
       margin-bottom: 8px;
     }
 
@@ -216,11 +268,12 @@
     /* ── Section Headers ── */
     section {
       margin-bottom: 64px;
+      scroll-margin-top: 80px;
     }
 
     .section-eyebrow {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--primary-light);
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -803,25 +856,38 @@
 </head>
 <body>
 
+<!-- Sticky Top Navbar -->
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="nav-brand">
+      <span class="nav-dot"></span>
+      Composio Product Ops
+    </div>
+    <div class="nav-links">
+      <a href="#hero" class="nav-link">Overview</a>
+      <a href="#findings" class="nav-link">Patterns</a>
+      <a href="#opportunities" class="nav-link">Opportunity Map</a>
+      <a href="#landscape" class="nav-link">Landscape</a>
+      <a href="#agent" class="nav-link">The Agent</a>
+      <a href="#verification" class="nav-link">Verification</a>
+      <a href="#results" class="nav-link">Full 100 Apps</a>
+    </div>
+    <div class="nav-pill">N=100 APPS · 92.9% VERIFIED</div>
+  </div>
+</nav>
+
 <div class="container">
 
-  <!-- Executive Hero -->
-  <header class="hero-wrapper">
-    <div class="hero-topbar">
-      <div class="brand-pill">
-        <span class="brand-dot"></span>
-        Composio Product Ops
-      </div>
-      <div class="hero-meta-tag">AUDIT SCOPE: 100 APPS · HUMAN GROUND-TRUTH VERIFIED</div>
-    </div>
-
-    <h1>App Intelligence Case Study</h1>
-    <div class="hero-subtitle">Mapping Agent-Readiness, Integration Friction &amp; MCP Coverage Across 100 Applications</div>
+  <!-- Executive Hero Section -->
+  <header id="hero" class="hero-wrapper">
+    <span class="hero-eyebrow">AI PRODUCT OPS CASE STUDY</span>
+    <h1>Composio App Intelligence — 100-App Agent Readiness Audit</h1>
+    <div class="hero-subtitle">Automated Research &amp; Ground-Truth Verification for AI Agent Toolkit Generation</div>
 
     <div class="hero-abstract">
-      <div class="hero-abstract-title">Executive Abstract &amp; Problem Statement</div>
+      <div class="hero-abstract-title">Assignment Context &amp; Strategic Abstract</div>
       <p>
-        Building production-grade AI agents requires seamless, programmatic access to third-party toolkits. However, integration pipelines often hit roadblocks due to hidden credential gates, undocumented API endpoints, or a lack of standardized context protocols. This case study maps 100 integration-candidate applications to prioritize connector sprints, optimize partner outreach, and evaluate systemic developer friction for Composio tool-use.
+        Composio turns third-party applications into tools that AI agents can execute autonomously. Before building toolkits across hundreds of ecosystem apps, we conduct structured research on authentication mechanisms (OAuth2, API keys, tokens), developer access friction (self-serve vs. partner/contact-sales gates), API surface breadth, and Model Context Protocol (MCP) availability. Hand-crafting these research pipelines does not scale. This case study demonstrates an automated Gemini Flash agent pipeline with Google Search grounding that researched 100 target applications, validated confidence metrics, and underwent human ground-truth verification.
       </p>
     </div>
 
@@ -829,7 +895,7 @@
     <div class="metrics-grid">
       <div class="metric-card">
         <div class="metric-val">100</div>
-        <div class="metric-label">Apps Researched</div>
+        <div class="metric-label">Apps Audited</div>
         <div class="metric-footnote">Structured schema extraction across 10 categories.</div>
       </div>
       <div class="metric-card">
@@ -851,7 +917,7 @@
   </header>
 
   <!-- Executive Findings -->
-  <section>
+  <section id="findings">
     <span class="section-eyebrow">Section 01 // Strategic Audit</span>
     <h2>Executive Findings</h2>
     <div class="findings-container">
@@ -897,7 +963,7 @@
   </section>
 
   <!-- Opportunity Map -->
-  <section>
+  <section id="opportunities">
     <span class="section-eyebrow">Section 02 // Strategic Prioritization</span>
     <h2>Opportunity Map</h2>
     <div class="opportunity-grid">
@@ -929,7 +995,7 @@
   </section>
 
   <!-- Research Landscape -->
-  <section>
+  <section id="landscape">
     <span class="section-eyebrow">Section 03 // Ecosystem Metrics</span>
     <h2>Research Landscape</h2>
     <div class="charts-grid">
@@ -961,7 +1027,7 @@
   </section>
 
   <!-- The Agent -->
-  <section>
+  <section id="agent">
     <span class="section-eyebrow">Section 04 // Pipeline Design</span>
     <h2>The Agent</h2>
     <div class="workflow-container">
@@ -998,7 +1064,7 @@
   </section>
 
   <!-- Verification -->
-  <section>
+  <section id="verification">
     <span class="section-eyebrow">Section 05 // Quality Assurance</span>
     <h2>Verification</h2>
     <div class="verification-container">
@@ -1047,7 +1113,7 @@
   </section>
 
   <!-- Full 100-App Results -->
-  <section>
+  <section id="results">
     <span class="section-eyebrow">Section 06 // Application Directory</span>
     <h2>Full 100-App Results</h2>
     
@@ -1120,7 +1186,7 @@
   </section>
 
   <!-- Final Takeaway -->
-  <section>
+  <section id="takeaway">
     <span class="section-eyebrow">Section 07 // Strategic Summary</span>
     <h2>Final Takeaway</h2>
     <div class="takeaway-container">
