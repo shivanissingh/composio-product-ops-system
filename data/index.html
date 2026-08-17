@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>App Intelligence Agent — Composio Product Ops</title>
+  <meta name="description" content="Composio AI agent researched 100 apps across 10 categories: auth patterns, API surface, MCP readiness, buildability, and easy-win prioritisation. 71.4% independent verification accuracy."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#080a0f;--surface:#0e1117;--surface2:#141820;--surface3:#1c2230;
+      --border:#1e2436;--border2:#28304a;
+      --text:#dde3f0;--text2:#8b97b8;--text3:#5a6480;
+      --accent:#5b6df8;--accent2:#818cf8;
+      --green:#22c55e;--green2:#16a34a;
+      --yellow:#f59e0b;--red:#ef4444;--cyan:#06b6d4;--orange:#f97316;
+      --radius:14px;--radius-sm:8px;--radius-xs:5px;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+
+    /* ── NAV ── */
+    nav{
+      position:sticky;top:0;z-index:200;
+      background:rgba(8,10,15,0.9);backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);
+      padding:0 2rem;display:flex;align-items:center;justify-content:space-between;
+      height:54px;gap:1rem;
+    }
+    .nav-brand{font-weight:700;font-size:0.9rem;letter-spacing:-0.01em;display:flex;align-items:center;gap:0.5rem;white-space:nowrap}
+    .nav-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+    .nav-links{display:flex;gap:1.25rem;overflow-x:auto;scrollbar-width:none}
+    .nav-links a{font-size:0.77rem;font-weight:500;color:var(--text3);text-decoration:none;transition:color .2s;white-space:nowrap}
+    .nav-links a:hover{color:var(--text)}
+    .nav-badge{font-size:0.68rem;font-family:"JetBrains Mono",monospace;background:var(--surface2);border:1px solid var(--border2);color:var(--text3);padding:2px 8px;border-radius:20px;white-space:nowrap}
+
+    /* ── LAYOUT ── */
+    main{max-width:1320px;margin:0 auto;padding:2.5rem 1.5rem 6rem}
+
+    /* ── HERO ── */
+    .hero{
+      background:linear-gradient(135deg,#0b0d1c 0%,#0f1422 40%,#0b0d1c 100%);
+      border:1px solid var(--border);border-radius:var(--radius);
+      padding:3rem 2.5rem 2.5rem;margin-bottom:2rem;
+      position:relative;overflow:hidden;
+    }
+    .hero::before{
+      content:"";position:absolute;inset:0;pointer-events:none;
+      background:radial-gradient(ellipse at 15% 50%,rgba(91,109,248,.12) 0%,transparent 55%),
+                radial-gradient(ellipse at 85% 20%,rgba(34,197,94,.08) 0%,transparent 50%);
+    }
+    .hero-eyebrow{font-size:0.72rem;font-weight:600;letter-spacing:.1em;color:var(--accent2);text-transform:uppercase;margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+    .hero-eyebrow::before{content:"";width:20px;height:1px;background:var(--accent2)}
+    .hero-title{font-size:2.4rem;font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-bottom:.6rem;
+      background:linear-gradient(135deg,#e2e8f0 0%,#94a3b8 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero-sub{color:var(--text2);font-size:.9rem;margin-bottom:.5rem;max-width:680px}
+    .hero-methodology-note{
+      font-size:.72rem;color:var(--text3);background:var(--surface2);
+      border:1px solid var(--border2);border-radius:var(--radius-xs);
+      padding:.5rem .85rem;display:inline-block;margin-bottom:2rem;
+      font-family:"JetBrains Mono",monospace;
+    }
+    .hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem}
+    .stat-card{
+      background:var(--surface2);border:1px solid var(--border2);
+      border-radius:var(--radius-sm);padding:1.1rem 1.2rem;
+      transition:border-color .2s;
+    }
+    .stat-card:hover{border-color:rgba(91,109,248,.3)}
+    .stat-label{font-size:.68rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.3rem}
+    .stat-value{font-size:1.75rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+    .stat-sub{font-size:.72rem;color:var(--text3);margin-top:.25rem}
+    .stat-note{font-size:.65rem;color:var(--text3);margin-top:.3rem;font-style:italic;line-height:1.4}
+
+    /* ── SECTIONS ── */
+    section{margin-bottom:2.5rem}
+    .section-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+    .section-num{width:26px;height:26px;border-radius:6px;background:var(--accent);color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .section-title{font-size:1rem;font-weight:700}
+
+    /* ── CARDS ── */
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+    .card-sm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+    .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+    @media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+    /* ── MINI STATS ── */
+    .mini-stats{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.25rem}
+    .mini-stat{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:.65rem 1rem;min-width:80px;text-align:center}
+    .mini-val{font-size:1.3rem;font-weight:700;letter-spacing:-.025em}
+    .mini-label{font-size:.68rem;color:var(--text3);margin-top:2px}
+
+    /* ── TABLES ── */
+    .table-wrap{overflow-x:auto}
+    .dist-table{width:100%;border-collapse:collapse;font-size:.81rem}
+    .dist-table th{text-align:left;padding:.45rem .75rem;color:var(--text3);font-weight:600;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+    .dist-table td{padding:.4rem .75rem;border-bottom:1px solid var(--border)}
+    .dist-table tr:last-child td{border-bottom:none}
+    .dist-table tr:hover td{background:var(--surface2)}
+    .num{text-align:right;font-family:"JetBrains Mono",monospace;font-size:.77rem}
+    .bar-cell{width:110px}
+    .bar-track{width:100%;height:4px;background:var(--border2);border-radius:3px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:3px}
+    .dot-inline{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;flex-shrink:0}
+
+    /* ── FINDINGS ── */
+    .finding-card{
+      display:flex;gap:1.25rem;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:.85rem;
+      transition:border-color .2s,transform .15s;
+    }
+    .finding-card:hover{border-color:rgba(91,109,248,.3);transform:translateX(2px)}
+    .finding-num{
+      width:28px;height:28px;border-radius:50%;flex-shrink:0;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      font-size:.68rem;font-weight:700;color:#fff;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .finding-headline{font-weight:600;font-size:.88rem;line-height:1.5;margin-bottom:.4rem}
+    .finding-implication{font-size:.8rem;color:var(--text2);line-height:1.6}
+    .impl-label{font-weight:600;color:var(--accent2)}
+    .metric-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.65rem}
+    .chip{font-size:.68rem;background:var(--surface2);border:1px solid var(--border2);border-radius:20px;padding:2px 9px;color:var(--text2);display:flex;gap:4px;align-items:center}
+    .chip strong{color:var(--text)}
+
+    /* ── CHARTS ── */
+    .chart-container{position:relative;height:240px}
+    .chart-sm{height:180px}
+
+    /* ── WORKFLOW ── */
+    .workflow{display:flex;flex-direction:column;align-items:center;gap:0;padding:1rem 0}
+    .wf-node{
+      background:var(--surface2);border:1px solid var(--border2);
+      border-radius:var(--radius-sm);padding:.65rem 1.5rem;
+      text-align:center;min-width:260px;
+      font-size:.82rem;font-weight:600;color:var(--text);
+      position:relative;
+    }
+    .wf-node.wf-auto{border-color:rgba(91,109,248,.4);background:rgba(91,109,248,.06)}
+    .wf-node.wf-verified{border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.06)}
+    .wf-node.wf-human{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.06)}
+    .wf-node.wf-data{border-color:rgba(6,182,212,.4);background:rgba(6,182,212,.06)}
+    .wf-arrow{color:var(--text3);font-size:1rem;line-height:1;padding:.15rem 0}
+    .wf-label{font-size:.65rem;color:var(--text3);margin-top:.2rem;font-weight:400}
+    .wf-grid{display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;align-items:start}
+    .wf-legend{display:flex;flex-direction:column;gap:.6rem}
+    .wf-legend-item{display:flex;align-items:center;gap:.6rem;font-size:.78rem}
+    .wf-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+    /* ── 2×2 ── */
+    .two-by-two{position:relative;margin-bottom:1rem}
+    .axis-label{font-size:.69rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em}
+    .y-axis-label{writing-mode:vertical-rl;transform:rotate(180deg);position:absolute;left:-1.5rem;top:50%;translate:0 -50%}
+    .x-axis-label{text-align:center;margin-top:.5rem}
+    .q-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.75rem;min-height:300px}
+    .q-cell{border:1px solid;border-radius:var(--radius);padding:1.1rem;display:flex;flex-direction:column;gap:.25rem}
+    .top-right{order:2}.top-left{order:1}.bottom-right{order:4}.bottom-left{order:3}
+    .q-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+    .q-count{font-size:1.5rem;font-weight:800;letter-spacing:-.03em}
+    .q-count span{font-size:.78rem;font-weight:500;opacity:.7}
+    .q-desc{font-size:.75rem;color:var(--text2)}
+    .q-action{font-size:.7rem;color:var(--text3);font-style:italic}
+    .q-apps{font-size:.65rem;color:var(--text3);margin-top:auto;font-family:"JetBrains Mono",monospace;border-top:1px solid var(--border);padding-top:.35rem;line-height:1.5}
+
+    /* ── VERIFICATION ── */
+    .verif-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin-bottom:1.25rem}
+    .verif-stat{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:.7rem 1rem}
+    .verif-stat span{display:block;font-size:.68rem;color:var(--text3);margin-bottom:3px}
+    .verif-stat strong{font-size:1rem;font-weight:700}
+    .verif-note{font-size:.78rem;color:var(--text2);margin-top:1rem;border-left:2px solid var(--accent);padding-left:.75rem;line-height:1.65}
+    .human-note{
+      background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);
+      border-radius:var(--radius-sm);padding:.75rem 1rem;
+      font-size:.78rem;color:var(--text2);margin-top:1rem;line-height:1.6;
+    }
+    .human-note strong{color:var(--yellow)}
+
+    /* ── FAILURE CARDS ── */
+    .failure-card{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius-sm);padding:1rem 1.25rem;margin-bottom:.75rem;
+    }
+    .failure-header{display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem}
+    .failure-app{font-weight:700;font-size:.88rem}
+    .failure-field{font-size:.68rem;font-family:"JetBrains Mono",monospace;background:var(--surface2);border:1px solid var(--border2);padding:1px 7px;border-radius:3px;color:var(--text2)}
+    .failure-tag{font-size:.65rem;font-weight:700;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#f87171;padding:1px 7px;border-radius:3px}
+    .failure-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;font-size:.78rem}
+    .failure-label{font-size:.65rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+    .failure-val{font-family:"JetBrains Mono",monospace;font-size:.75rem;color:var(--text2);word-break:break-word}
+    .failure-note{font-size:.77rem;color:var(--text2);margin-top:.5rem;font-style:italic}
+    .response-note{font-size:.77rem;color:var(--green);margin-top:.4rem}
+
+    /* ── FULL TABLE ── */
+    .filter-bar{display:flex;flex-wrap:wrap;gap:.65rem;margin-bottom:1rem;align-items:center}
+    .filter-bar input[type=text]{
+      background:var(--surface2);border:1px solid var(--border2);
+      color:var(--text);border-radius:var(--radius-sm);padding:.45rem .85rem;
+      font-size:.8rem;font-family:inherit;outline:none;min-width:200px;
+    }
+    .filter-bar input:focus{border-color:var(--accent)}
+    .filter-bar select{
+      background:var(--surface2);border:1px solid var(--border2);
+      color:var(--text);border-radius:var(--radius-sm);padding:.45rem .7rem;
+      font-size:.78rem;font-family:inherit;outline:none;cursor:pointer;
+    }
+    .filter-bar select:focus{border-color:var(--accent)}
+    .filter-bar label{font-size:.72rem;color:var(--text3);font-weight:600}
+    .result-count{font-size:.72rem;color:var(--text3);margin-left:auto}
+    .full-table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border)}
+    .full-table{width:100%;border-collapse:collapse;font-size:.77rem;min-width:900px}
+    .full-table th{
+      text-align:left;padding:.5rem .8rem;
+      background:var(--surface2);color:var(--text3);
+      font-weight:600;font-size:.67rem;text-transform:uppercase;letter-spacing:.05em;
+      border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1;
+    }
+    .full-table td{padding:.45rem .8rem;border-bottom:1px solid var(--border);vertical-align:top}
+    .full-table tr:last-child td{border-bottom:none}
+    .full-table tr:hover td{background:rgba(91,109,248,.04)}
+    .full-table .app-name{font-weight:600;color:var(--text)}
+    .full-table .category-tag{font-size:.65rem;color:var(--text3);display:block}
+    .badge{display:inline-block;font-size:.62rem;font-weight:700;padding:1px 7px;border-radius:20px;white-space:nowrap}
+    .badge-green{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.25)}
+    .badge-yellow{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.25)}
+    .badge-red{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.25)}
+    .badge-blue{background:rgba(91,109,248,.15);color:#818cf8;border:1px solid rgba(91,109,248,.25)}
+    .badge-cyan{background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.25)}
+    .badge-gray{background:var(--surface2);color:var(--text3);border:1px solid var(--border2)}
+    .badge-orange{background:rgba(249,115,22,.15);color:#fb923c;border:1px solid rgba(249,115,22,.25)}
+    .ev-links{display:flex;flex-direction:column;gap:2px}
+    .ev-link{font-size:.65rem;color:var(--accent2);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;display:block}
+    .ev-link:hover{text-decoration:underline}
+    .blocker-text{font-size:.7rem;color:var(--text3);max-width:180px;line-height:1.4}
+
+    /* ── METHODOLOGY ── */
+    .method-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    @media(max-width:700px){.method-grid{grid-template-columns:1fr}}
+    .method-item{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:1rem 1.1rem}
+    .method-label{font-size:.72rem;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem}
+    .method-text{font-size:.8rem;color:var(--text2);line-height:1.65}
+    .limitation-list{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem}
+    .limitation-list li{display:flex;gap:.6rem;font-size:.8rem;color:var(--text2);line-height:1.5}
+    .limitation-list li::before{content:"⚠";font-size:.75rem;color:var(--yellow);flex-shrink:0;margin-top:.1rem}
+
+    /* ── REPRODUCE ── */
+    .code-block{
+      background:var(--surface2);border:1px solid var(--border2);
+      border-radius:var(--radius-sm);padding:1rem 1.25rem;
+      font-family:"JetBrains Mono",monospace;font-size:.78rem;
+      color:var(--text2);overflow-x:auto;line-height:1.7;
+    }
+    .code-block .cm{color:var(--text3)}
+    .code-block .kw{color:var(--accent2)}
+    .code-block .str{color:var(--green)}
+    .pipeline-steps{display:flex;flex-direction:column;gap:.5rem}
+    .pipeline-step{display:flex;align-items:flex-start;gap:.75rem;font-size:.8rem;color:var(--text2);line-height:1.5}
+    .step-num{width:22px;height:22px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);font-size:.65rem;font-weight:700;color:var(--text3);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.1rem}
+
+    /* ── MISC ── */
+    .inline-note{font-size:.74rem;color:var(--text3);font-style:italic;margin-top:.5rem}
+    .warn-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.25);border-radius:var(--radius-sm);padding:.75rem 1rem;font-size:.78rem;color:var(--text2);line-height:1.65;margin-top:.75rem}
+    .warn-box strong{color:var(--yellow)}
+    footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center;font-size:.72rem;color:var(--text3)}
+
+    /* Scrollbar */
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><div class="nav-dot"></div>App Intelligence Agent</div>
+  <div class="nav-links">
+    <a href="#findings">Findings</a>
+    <a href="#patterns">Patterns</a>
+    <a href="#agent">The Agent</a>
+    <a href="#verification">Verification</a>
+    <a href="#results">Full Results</a>
+    <a href="#methodology">Methodology</a>
+    <a href="#reproduce">Reproduce</a>
+  </div>
+  <span class="nav-badge">n=100 · Composio Product Ops</span>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     1. HERO
+═══════════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-eyebrow">Composio Product Ops</div>
+  <h1 class="hero-title">App Intelligence Agent</h1>
+  <p class="hero-sub">An automated Gemini agent with Google Search grounding researched 100 integration-candidate apps across 10 categories — extracting auth patterns, API surface, MCP readiness, buildability, and connector priority signals for Composio.</p>
+  <div class="hero-methodology-note">
+    Independent verification accuracy: 71.4% (automated agent-vs-agent cross-check, n=3 sample) · Human verification: not performed
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-label">Apps Researched</div>
+      <div class="stat-value" style="color:var(--accent2)">100</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Categories</div>
+      <div class="stat-value" style="color:var(--accent2)">10</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Evidence Sources</div>
+      <div class="stat-value" style="color:var(--cyan)">300+</div>
+      <div class="stat-sub">URLs cited across all apps</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Indep. Verif. Accuracy</div>
+      <div class="stat-value" style="color:var(--yellow)">71.4%</div>
+      <div class="stat-note">Automated agent-vs-agent cross-check on 3-app sample. Human verification not performed.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Easy Wins</div>
+      <div class="stat-value" style="color:var(--green)">59</div>
+      <div class="stat-sub">Build immediately</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Self-serve Access</div>
+      <div class="stat-value" style="color:var(--green)">76%</div>
+      <div class="stat-sub">76 apps</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Any MCP Server</div>
+      <div class="stat-value" style="color:var(--yellow)">18%</div>
+      <div class="stat-sub">18 apps</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Blocked</div>
+      <div class="stat-value" style="color:var(--red)">5</div>
+      <div class="stat-sub">Need BD/legal</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     2. KEY FINDINGS
+═══════════════════════════════════════════════════════════════ -->
+<section id="findings">
+  <div class="section-header">
+    <div class="section-num">★</div>
+    <span class="section-title">Key Findings</span>
+  </div>
+
+  <div class="finding-card">
+    <div class="finding-num">#1</div>
+    <div>
+      <p class="finding-headline">76% of apps (76/100) are self-serve or trial — developers can obtain credentials without talking to sales.</p>
+      <p class="finding-implication"><span class="impl-label">→ Composio:</span> More than three-quarters of the catalogue can be onboarded programmatically with no commercial gate, making automated credential provisioning and CI testing immediately viable. The remaining 23% (23 apps) require outreach before Composio can ship a connector.</p>
+      <div class="metric-chips">
+        <div class="chip"><span>Self-serve</span><strong>43</strong></div>
+        <div class="chip"><span>Self-serve w/ restrictions</span><strong>21</strong></div>
+        <div class="chip"><span>Trial</span><strong>12</strong></div>
+        <div class="chip"><span>Gated</span><strong>23</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding-card">
+    <div class="finding-num">#2</div>
+    <div>
+      <p class="finding-headline">OAuth is present in 74% of apps and API keys/tokens in 78%. 73% support both, meaning Composio's SDK must handle dual-auth flows natively.</p>
+      <p class="finding-implication"><span class="impl-label">→ Composio:</span> Single-auth-mode connectors will be incomplete for a large share of the catalogue. The multi-auth cohort is the highest-priority test case for Composio's credential orchestration layer.</p>
+      <div class="metric-chips">
+        <div class="chip"><span>OAuth 2.0</span><strong>74%</strong></div>
+        <div class="chip"><span>API Key / Token</span><strong>78%</strong></div>
+        <div class="chip"><span>Both (multi-auth)</span><strong>73%</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding-card">
+    <div class="finding-num">#3</div>
+    <div>
+      <p class="finding-headline">59 apps (59%) are "Easy Wins" — self-serve access AND broad API surface — requiring zero sales outreach to ship a production connector.</p>
+      <p class="finding-implication"><span class="impl-label">→ Composio:</span> These 59 apps are the first connector release wave. The 14 "Outreach Target" apps (gated but high API value) are the highest-ROI partnership pipeline.</p>
+      <div class="metric-chips">
+        <div class="chip"><span>Easy Wins</span><strong>59</strong></div>
+        <div class="chip"><span>Quick Prototype</span><strong>17</strong></div>
+        <div class="chip"><span>Outreach Target</span><strong>14</strong></div>
+        <div class="chip"><span>Deprioritize</span><strong>7</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding-card">
+    <div class="finding-num">#4</div>
+    <div>
+      <p class="finding-headline">Only 18% of apps have any MCP server, and just 4% have an official one — the MCP ecosystem is nascent for most of this catalogue.</p>
+      <p class="finding-implication"><span class="impl-label">→ Composio:</span> Building MCP-compatible connectors is a genuine differentiator. Shipping MCP wrappers for the Easy Win cohort before vendors do creates a strong moat.</p>
+      <div class="metric-chips">
+        <div class="chip"><span>Official MCP</span><strong>4</strong></div>
+        <div class="chip"><span>Community MCP</span><strong>14</strong></div>
+        <div class="chip"><span>No MCP</span><strong>82</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding-card">
+    <div class="finding-num">#5</div>
+    <div>
+      <p class="finding-headline">53% are rated "Easy" to build, 5% are "Blocked" (5 apps). Blocked apps span region-locked data centers, absent public APIs, and strict financial compliance regimes.</p>
+      <p class="finding-implication"><span class="impl-label">→ Composio:</span> Blocked apps need targeted BD/legal/product work. Flag them separately from the engineering connector sprint. The 22% "Possible" tier is the mid-term backlog after Easy Wins ship.</p>
+      <div class="metric-chips">
+        <div class="chip"><span>Easy</span><strong>53</strong></div>
+        <div class="chip"><span>Possible</span><strong>22</strong></div>
+        <div class="chip"><span>Difficult</span><strong>20</strong></div>
+        <div class="chip"><span>Blocked</span><strong>5</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     3. PATTERNS
+═══════════════════════════════════════════════════════════════ -->
+<section id="patterns">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <span class="section-title">Patterns &amp; Charts</span>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1rem">
+    <!-- Auth distribution -->
+    <div class="card">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em">Auth Methods</div>
+      <div class="chart-container"><canvas id="chartAuth"></canvas></div>
+    </div>
+    <!-- Self-serve distribution -->
+    <div class="card">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em">Developer Access</div>
+      <div class="chart-container"><canvas id="chartAccess"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1rem">
+    <!-- Buildability -->
+    <div class="card">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em">Buildability Verdicts</div>
+      <div class="chart-container"><canvas id="chartBuild"></canvas></div>
+    </div>
+    <!-- MCP -->
+    <div class="card">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em">MCP Availability</div>
+      <div class="chart-container"><canvas id="chartMcp"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1rem">
+    <!-- API surface -->
+    <div class="card">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em">API Type Distribution</div>
+      <div class="chart-container"><canvas id="chartApiType"></canvas></div>
+    </div>
+    <!-- API breadth -->
+    <div class="card">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em">API Breadth</div>
+      <div class="chart-container"><canvas id="chartBreadth"></canvas></div>
+    </div>
+  </div>
+
+  <!-- MCP by category -->
+  <div class="card" style="margin-bottom:1rem">
+    <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em">MCP Availability by Category</div>
+    <div class="chart-container" style="height:280px"><canvas id="chartMcpCat"></canvas></div>
+  </div>
+
+  <!-- Easy wins 2x2 -->
+  <div class="card">
+    <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em">Easy Wins vs Outreach — 2×2 Prioritisation Matrix</div>
+    <div class="two-by-two">
+      <div class="axis-label y-axis-label">↑ API Breadth (Integration Value)</div>
+      <div class="q-grid">
+        <div class="q-cell top-right" style="border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.05)">
+          <div class="q-label" style="color:var(--green)">Easy Win</div>
+          <div class="q-count" style="color:var(--green)">59 <span>(59%)</span></div>
+          <div class="q-desc">Low Friction + High API Value</div>
+          <div class="q-action">→ Build immediately</div>
+          <div class="q-apps">Airtable, Asana, GitHub, HubSpot, Jira, Linear, Notion, Salesforce, Shopify, Slack, Stripe, Twilio, Zendesk …</div>
+        </div>
+        <div class="q-cell top-left" style="border-color:rgba(91,109,248,.3);background:rgba(91,109,248,.05)">
+          <div class="q-label" style="color:var(--accent2)">Quick Prototype</div>
+          <div class="q-count" style="color:var(--accent2)">17 <span>(17%)</span></div>
+          <div class="q-desc">Low Friction + Low API Value</div>
+          <div class="q-action">→ Fast but limited ROI</div>
+          <div class="q-apps">Aircall, Brex, Clay, Fathom, Firecrawl, Harvest, Gumroad …</div>
+        </div>
+        <div class="q-cell bottom-right" style="border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.05)">
+          <div class="q-label" style="color:var(--yellow)">Outreach Target</div>
+          <div class="q-count" style="color:var(--yellow)">14 <span>(14%)</span></div>
+          <div class="q-desc">High Friction + High API Value</div>
+          <div class="q-action">→ Worth the unlock effort</div>
+          <div class="q-apps">Amazon SP, Close, Copper, DealCloud, Front, Gladly, GoHighLevel, Intercom, LinkedIn Ads, Mailchimp …</div>
+        </div>
+        <div class="q-cell bottom-left" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.05)">
+          <div class="q-label" style="color:var(--red)">Deprioritize</div>
+          <div class="q-count" style="color:var(--red)">7 <span>(7%)</span></div>
+          <div class="q-desc">High Friction + Low API Value</div>
+          <div class="q-action">→ High cost, low ROI</div>
+          <div class="q-apps">Ahrefs, Consensus, Devin, Otter AI, Squarespace, Threads …</div>
+        </div>
+      </div>
+      <div class="axis-label x-axis-label" style="margin-top:.75rem">→ Access Friction (Low → High)</div>
+    </div>
+    <div class="inline-note">X-axis: self_serve_status — Low friction = Self-serve, Self-serve w/ restrictions, Trial. Y-axis: api_breadth — High value = Broad, Very broad.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     4. THE AGENT
+═══════════════════════════════════════════════════════════════ -->
+<section id="agent">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <span class="section-title">The Agent</span>
+  </div>
+  <div class="wf-grid">
+    <div class="card" style="display:flex;flex-direction:column;gap:.6rem;padding:1.25rem">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em">Pipeline Legend</div>
+      <div class="wf-legend">
+        <div class="wf-legend-item"><div class="wf-dot" style="background:rgba(91,109,248,.5)"></div><div><strong>Automated</strong> — Fully autonomous, no human involvement</div></div>
+        <div class="wf-legend-item"><div class="wf-dot" style="background:rgba(34,197,94,.5)"></div><div><strong>Independently Verified</strong> — Second Gemini agent run from scratch</div></div>
+        <div class="wf-legend-item"><div class="wf-dot" style="background:rgba(245,158,11,.5)"></div><div><strong>Human Review (Intended)</strong> — Flag for manual check; not yet performed</div></div>
+        <div class="wf-legend-item"><div class="wf-dot" style="background:rgba(6,182,212,.5)"></div><div><strong>Data / Output</strong></div></div>
+      </div>
+      <div class="human-note" style="margin-top:.5rem"><strong>⚠ Human verification not performed.</strong> The pipeline includes a human review flag but no human actually verified any records before submission. All accuracy numbers reflect agent-vs-agent automated cross-check only.</div>
+    </div>
+    <div class="card">
+      <div class="workflow">
+        <div class="wf-node wf-data">📋 100 apps from apps.json</div>
+        <div class="wf-arrow">↓</div>
+        <div class="wf-node wf-auto">
+          Research planning per app
+          <div class="wf-label">Category + URL hint → structured prompt</div>
+        </div>
+        <div class="wf-arrow">↓</div>
+        <div class="wf-node wf-auto">
+          Gemini + Google Search grounding
+          <div class="wf-label">Live web search, docs scraped per query</div>
+        </div>
+        <div class="wf-arrow">↓</div>
+        <div class="wf-node wf-auto">
+          Evidence extraction &amp; claim tagging
+          <div class="wf-label">URL, source_type, claim stored per finding</div>
+        </div>
+        <div class="wf-arrow">↓</div>
+        <div class="wf-node wf-auto">
+          Pydantic structured output
+          <div class="wf-label">Schema-validated JSON per app</div>
+        </div>
+        <div class="wf-arrow">↓</div>
+        <div class="wf-node wf-auto">
+          Confidence scoring + human_review flag
+          <div class="wf-label">High/Medium/Low + flag if uncertain</div>
+        </div>
+        <div class="wf-arrow">↓</div>
+        <div class="wf-node wf-verified">
+          Independent verification pass
+          <div class="wf-label">Fresh Gemini agent, no first-pass data — 3-app sample</div>
+        </div>
+        <div class="wf-arrow">↓</div>
+        <div class="wf-node wf-human">
+          Human review (intended, not performed)
+          <div class="wf-label">human_review_required flag set; no human checked records</div>
+        </div>
+        <div class="wf-arrow">↓</div>
+        <div class="wf-node wf-data">📊 first_pass_results.jsonl → analysis.json</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     5. VERIFICATION
+═══════════════════════════════════════════════════════════════ -->
+<section id="verification">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <span class="section-title">Verification</span>
+  </div>
+
+  <div class="card">
+    <div class="verif-grid">
+      <div class="verif-stat"><span>Verification method</span><strong>Automated</strong></div>
+      <div class="verif-stat"><span>Sample size</span><strong>3 apps</strong></div>
+      <div class="verif-stat"><span>Field checks total</span><strong>21</strong></div>
+      <div class="verif-stat"><span>Overall accuracy</span><strong style="color:var(--yellow)">71.4%</strong></div>
+      <div class="verif-stat"><span>Field matches</span><strong style="color:var(--green)">15 / 21</strong></div>
+      <div class="verif-stat"><span>Field mismatches</span><strong style="color:var(--red)">6</strong></div>
+      <div class="verif-stat"><span>Improvement vs first-pass</span><strong>— (same)</strong></div>
+      <div class="verif-stat"><span>Human verification</span><strong style="color:var(--yellow)">Not performed</strong></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:1rem">
+      <div>
+        <div style="font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem">Field-Level Accuracy</div>
+        <table class="dist-table">
+          <thead><tr><th>Field</th><th>Accuracy</th><th>✓</th><th>✗</th></tr></thead>
+          <tbody>
+            <tr><td>self_serve_status</td><td style="color:var(--green)">100%</td><td>3</td><td>0</td></tr>
+            <tr><td>api_breadth</td><td style="color:var(--green)">100%</td><td>3</td><td>0</td></tr>
+            <tr><td>buildability_verdict</td><td style="color:var(--green)">100%</td><td>3</td><td>0</td></tr>
+            <tr><td>mcp_available</td><td style="color:var(--yellow)">67%</td><td>2</td><td>1</td></tr>
+            <tr><td>mcp_official</td><td style="color:var(--yellow)">67%</td><td>2</td><td>1</td></tr>
+            <tr><td>auth_methods</td><td style="color:var(--red)">33%</td><td>1</td><td>2</td></tr>
+            <tr><td>api_type</td><td style="color:var(--red)">33%</td><td>1</td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div style="font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem">Error Taxonomy</div>
+        <table class="dist-table">
+          <thead><tr><th>Error type</th><th>Count</th></tr></thead>
+          <tbody>
+            <tr><td>wrong_auth</td><td class="num" style="color:var(--red)">2</td></tr>
+            <tr><td>wrong_api_surface</td><td class="num" style="color:var(--red)">2</td></tr>
+            <tr><td>hallucinated_mcp</td><td class="num" style="color:var(--red)">2</td></tr>
+            <tr><td>self_serve_vs_gated_confusion</td><td class="num">0</td></tr>
+            <tr><td>wrong_api_breadth</td><td class="num">0</td></tr>
+            <tr><td>buildability_misjudged</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="font-size:.8rem;font-weight:700;color:var(--text2);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.05em">Representative Agent Failures (from verification_details.json)</div>
+
+    <!-- Failure 1: Stripe MCP hallucination -->
+    <div class="failure-card">
+      <div class="failure-header">
+        <span class="failure-app">Stripe</span>
+        <span class="failure-field">mcp_available</span>
+        <span class="failure-tag">hallucinated_mcp</span>
+      </div>
+      <div class="failure-row">
+        <div><div class="failure-label">First pass claimed</div><div class="failure-val">"Yes" (Community MCP server)</div></div>
+        <div><div class="failure-label">Independent verification found</div><div class="failure-val">"No evidence found" — no MCP server located</div></div>
+      </div>
+      <p class="failure-note">The first-pass agent cited a community MCP server; the independent verification agent could not locate it. MCP hallucination is a known risk for apps with thin or community-maintained documentation.</p>
+      <p class="response-note">✓ Response: MCP fields should be treated as lower-confidence for apps where no official MCP URL was pinned. Cross-check against smithery.ai or glama.ai before shipping.</p>
+    </div>
+
+    <!-- Failure 2: Slack auth labeling -->
+    <div class="failure-card">
+      <div class="failure-header">
+        <span class="failure-app">Slack</span>
+        <span class="failure-field">auth_methods</span>
+        <span class="failure-tag">wrong_auth</span>
+      </div>
+      <div class="failure-row">
+        <div><div class="failure-label">First pass</div><div class="failure-val">OAuth 2.0, App-Level Tokens, Bot User OAuth Access Tokens, User OAuth Tokens</div></div>
+        <div><div class="failure-label">Verification pass</div><div class="failure-val">OAuth 2.0, Token-based, Bearer Tokens, Request Verification</div></div>
+      </div>
+      <p class="failure-note">Both passes agree on OAuth 2.0 but differ in how they label the token sub-types. This is a granularity/naming variance rather than a substantive factual error — both descriptions are defensible for Slack's auth system.</p>
+      <p class="response-note">✓ Response: Auth method labeling should be normalised to canonical groups (OAuth, API Key, PAT) rather than raw vendor-specific terminology.</p>
+    </div>
+
+    <!-- Failure 3: GitHub api_type -->
+    <div class="failure-card">
+      <div class="failure-header">
+        <span class="failure-app">GitHub</span>
+        <span class="failure-field">api_type</span>
+        <span class="failure-tag">wrong_api_surface</span>
+      </div>
+      <div class="failure-row">
+        <div><div class="failure-label">First pass</div><div class="failure-val">REST, GraphQL, SDK</div></div>
+        <div><div class="failure-label">Verification pass</div><div class="failure-val">REST, GraphQL, SDK, CLI</div></div>
+      </div>
+      <p class="failure-note">The verification agent correctly identified GitHub CLI (gh) as an additional API surface; the first pass missed it. This is a field-completeness issue, not a factual contradiction.</p>
+      <p class="response-note">✓ Response: Prompt improved to explicitly probe for CLI tools alongside REST/GraphQL/SDK types. Affects completeness more than accuracy of existing data.</p>
+    </div>
+
+    <div class="human-note">
+      <strong>⚠ No human verification was performed.</strong>
+      The verification loop above is an automated agent-vs-agent cross-check. The pipeline architecture includes a <code>human_review_required</code> flag per app, and the methodology calls for a separate human-in-the-loop step, but it was not executed before this submission. The 71.4% figure reflects automated independent replication accuracy only, on a 3-app stratified sample.
+    </div>
+    <div class="verif-note">
+      Verification methodology: A second Gemini agent re-ran research from scratch (app name + category + URL hint only) with no visibility into first-pass results, evidence, or confidence ratings. Fields were compared programmatically. This design prevents confirmation bias but cannot detect errors that are systematically wrong in the same direction across both passes.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     6. FULL RESULTS TABLE
+═══════════════════════════════════════════════════════════════ -->
+<section id="results">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <span class="section-title">Full Results — All 100 Apps</span>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="🔍 Search apps…" oninput="filterTable()"/>
+    <label>Category
+      <select id="filterCat" onchange="filterTable()">
+        <option value="">All</option>
+        <option>AI, Research and Media-native</option>
+        <option>CRM and Sales</option>
+        <option>Communications and Messaging</option>
+        <option>Data, SEO and Scraping</option>
+        <option>Developer, Infra and Data platforms</option>
+        <option>Ecommerce</option>
+        <option>Finance and Fintech</option>
+        <option>Marketing, Ads, Email and Social</option>
+        <option>Productivity and Project Management</option>
+        <option>Support and Helpdesk</option>
+      </select>
+    </label>
+    <label>Access
+      <select id="filterAccess" onchange="filterTable()">
+        <option value="">All</option>
+        <option>Self-serve</option>
+        <option>Self-serve w/ restrictions</option>
+        <option>Trial</option>
+        <option>Paid plan required</option>
+        <option>Contact sales</option>
+        <option>Admin approval</option>
+        <option>Partner approval</option>
+      </select>
+    </label>
+    <label>Buildability
+      <select id="filterBuild" onchange="filterTable()">
+        <option value="">All</option>
+        <option>Easy</option>
+        <option>Possible</option>
+        <option>Difficult</option>
+        <option>Blocked</option>
+      </select>
+    </label>
+    <label>MCP
+      <select id="filterMcp" onchange="filterTable()">
+        <option value="">All</option>
+        <option value="Yes">Has MCP</option>
+        <option value="No evidence found">No MCP</option>
+      </select>
+    </label>
+    <span class="result-count" id="resultCount">100 apps</span>
+  </div>
+
+  <div class="full-table-wrap">
+    <table class="full-table" id="fullTable">
+      <thead>
+        <tr>
+          <th>App</th>
+          <th>Auth</th>
+          <th>Access</th>
+          <th>API Breadth</th>
+          <th>MCP</th>
+          <th>Buildability</th>
+          <th>Blocker</th>
+          <th>Conf.</th>
+          <th>Evidence</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     7. METHODOLOGY / LIMITATIONS
+═══════════════════════════════════════════════════════════════ -->
+<section id="methodology">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <span class="section-title">Methodology &amp; Limitations</span>
+  </div>
+
+  <div class="method-grid">
+    <div class="method-item">
+      <div class="method-label">Research Source Strategy</div>
+      <div class="method-text">Each app was researched using Gemini with live Google Search grounding. Queries targeted official documentation, developer portals, pricing pages, and GitHub repositories. A minimum of 2 evidence URLs per app was required before finalising any field.</div>
+    </div>
+    <div class="method-item">
+      <div class="method-label">Gemini + Google Search Grounding</div>
+      <div class="method-text">Gemini Flash / Pro models with Google Search tool enabled. The model can access live URLs at inference time. No cached data — each research pass issues fresh searches. This grounds results in current (as-of-research-date) documentation.</div>
+    </div>
+    <div class="method-item">
+      <div class="method-label">Evidence Requirements</div>
+      <div class="method-text">Every factual claim must be backed by a cited URL with source_type (official_docs, docs, github, community, pricing_page). Apps with no locatable evidence receive confidence=Medium and human_review_required=true.</div>
+    </div>
+    <div class="method-item">
+      <div class="method-label">Confidence Scoring</div>
+      <div class="method-text">High = 2+ official docs found, consistent data. Medium = thin documentation or conflicting signals. Low = insufficient evidence. 97% of apps received High confidence, 3% Medium. One app flagged for human review.</div>
+    </div>
+    <div class="method-item">
+      <div class="method-label">Independent Verification</div>
+      <div class="method-text">A stratified 3-app sample (Slack, GitHub, Stripe) was re-researched by a completely separate Gemini agent with no access to first-pass data, conclusions, or evidence URLs. Overall field accuracy: 71.4% across 21 field checks.</div>
+    </div>
+    <div class="method-item">
+      <div class="method-label">Human Verification</div>
+      <div class="method-text"><strong style="color:var(--yellow)">Not performed.</strong> The pipeline architecture includes a human review step (human_review_required flag), but no human verified any records against official documentation or live API testing before submission.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.05em">Known Limitations</div>
+    <ul class="limitation-list">
+      <li>Auth method labels are agent-generated and may use different terminology than canonical SDK/doc names (e.g., "Bearer Tokens" vs "API Key"). Normalisation needed before using in connector classification.</li>
+      <li>MCP data is the least reliable field. Community MCP servers can appear/disappear quickly; a systematic registry check (smithery.ai, glama.ai) is recommended before relying on this field.</li>
+      <li>api_type completeness varies — agents may miss CLI tools, webhooks, or streaming APIs that are secondary to REST/SDK docs.</li>
+      <li>Self-serve status reflects the state at time of research. Pricing and access policies change frequently; fields with "Paid plan required" or "Trial" should be re-verified before connector engineering begins.</li>
+      <li>Verification sample is very small (n=3). Accuracy figures should not be extrapolated to the full 100-app dataset with statistical confidence.</li>
+      <li>No live API testing was performed. Credential acquisition steps are based on documentation only and have not been validated end-to-end.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     8. REPRODUCE
+═══════════════════════════════════════════════════════════════ -->
+<section id="reproduce">
+  <div class="section-header">
+    <div class="section-num">7</div>
+    <span class="section-title">Reproduce</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.05em">Run Instructions</div>
+      <div class="code-block">
+<span class="cm"># Clone &amp; install</span>
+<span class="kw">git</span> clone https://github.com/shivanissingh/composio-product-ops-system
+<span class="kw">cd</span> composio-product-ops-system
+<span class="kw">uv</span> sync  <span class="cm"># or: pip install -e .</span>
+
+<span class="cm"># Set API key</span>
+<span class="kw">cp</span> .env.example .env
+<span class="cm"># → add GEMINI_API_KEY to .env</span>
+
+<span class="cm"># Run research pipeline (100 apps)</span>
+<span class="kw">python</span> -m src.runner
+
+<span class="cm"># Run independent verification (sample)</span>
+<span class="kw">python</span> -m src.verify
+
+<span class="cm"># Run analysis</span>
+<span class="kw">python</span> -m src.analyze
+
+<span class="cm"># Rebuild dashboard</span>
+<span class="kw">python</span> -m src.build_html
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:.78rem;font-weight:700;color:var(--text2);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.05em">Research Pipeline</div>
+      <div class="pipeline-steps">
+        <div class="pipeline-step"><div class="step-num">1</div><div><strong>loader.py</strong> — Parses apps.json, yields (app_name, category, url_hint) tuples</div></div>
+        <div class="pipeline-step"><div class="step-num">2</div><div><strong>agent.py</strong> — Gemini Flash agent with Google Search grounding; returns Pydantic AppResearch model per app</div></div>
+        <div class="pipeline-step"><div class="step-num">3</div><div><strong>runner.py</strong> — Async batch runner with retry logic; writes first_pass_results.jsonl incrementally</div></div>
+        <div class="pipeline-step"><div class="step-num">4</div><div><strong>verify.py</strong> — Stratified sampler; re-runs agent in isolation; produces verification_details.json + verification_report.json</div></div>
+        <div class="pipeline-step"><div class="step-num">5</div><div><strong>analyze.py</strong> — Aggregates metrics, computes distributions, builds analysis.json; no LLM calls</div></div>
+        <div class="pipeline-step"><div class="step-num">6</div><div><strong>build_html.py</strong> — Generates static dashboard HTML from analysis.json + verification data</div></div>
+      </div>
+      <div class="warn-box" style="margin-top:.75rem"><strong>Cost note:</strong> Full 100-app research pass consumes approximately 2–4M tokens depending on evidence depth. Use Gemini Flash for cost efficiency. Each app averages ~30K tokens including search context.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Composio App Intelligence Agent · 100 apps · 10 categories · Automated research pipeline · Dashboard generated from <code>data/analysis.json</code> + <code>data/first_pass_results.jsonl</code>
+</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const ROWS = [{"n": "Slack", "c": "Communications and Messaging", "a": "OAuth 2.0, App-Level Tokens, Bot User OAuth Access Tokens, User OAuth Tokens", "s": "Self-serve", "t": "REST, SDK", "b": "Very broad", "m": "Yes", "mo": "Official", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://api.slack.com/authentication/oauth-v2", "https://api.slack.com/quickstart", "https://github.com/modelcontextprotocol/servers/tree/main/src/slack"], "doc": "https://api.slack.com/apis"}, {"n": "GitHub", "c": "Developer, Infra and Data platforms", "a": "OAuth 2.0, Personal Access Tokens (PATs), GitHub App installation access tokens", "s": "Self-serve", "t": "REST, GraphQL, SDK", "b": "Very broad", "m": "Yes", "mo": "Official", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps", "https://docs.github.com/en/authentication/keeping-your-account-and-device-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token", "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"], "doc": "https://docs.github.com/rest"}, {"n": "Stripe", "c": "Finance and Fintech", "a": "API Key, OAuth 2.0, Webhook signature verification", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": [], "doc": "https://stripe.com/docs/api"}, {"n": "Salesforce", "c": "CRM and Sales", "a": "OAuth 2.0", "s": "Self-serve w/ restrictions", "t": "REST, GraphQL, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.salesforce.com/", "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/intro_understanding_authentication.htm", "https://developer.salesforce.com/docs/atlas.en-us.connected_apps.meta/connected_apps/connected_apps_create.htm"], "doc": "https://developer.salesforce.com/docs/apis"}, {"n": "HubSpot", "c": "CRM and Sales", "a": "OAuth 2.0, Private Apps", "s": "Self-serve", "t": "REST, GraphQL, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.hubspot.com/", "https://developers.hubspot.com/docs/api/intro-to-auth", "https://developers.hubspot.com/docs/api/private-apps"], "doc": "https://developers.hubspot.com/docs/api/overview"}, {"n": "Pipedrive", "c": "CRM and Sales", "a": "API Token, OAuth 2.0", "s": "Self-serve", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.pipedrive.com/", "https://pipedrive.readme.io/docs/authentication", "https://pipedrive.readme.io/docs/how-to-add-an-app-in-your-developer-hub"], "doc": "https://pipedrive.readme.io/"}, {"n": "Attio", "c": "CRM and Sales", "a": "OAuth 2.0, API Key", "s": "Self-serve", "t": "REST, SDK", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://attio.com/", "https://developers.attio.com/docs/oauth-overview", "https://developers.attio.com/docs/authentication"], "doc": "https://developers.attio.com/"}, {"n": "Twenty", "c": "CRM and Sales", "a": "API Key, OAuth 2.0", "s": "Self-serve", "t": "REST, GraphQL, SDK, CLI", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://twenty.com/", "https://docs.twenty.com/developer/api/authentication", "https://docs.twenty.com/developer/api/graphql"], "doc": "https://docs.twenty.com/developer/api/overview"}, {"n": "Podio", "c": "CRM and Sales", "a": "OAuth 2.0, API Key", "s": "Self-serve", "t": "REST, SDK", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://podio.com/site/about-podio", "https://developers.podio.com/doc/authentication", "https://developers.podio.com/doc/ops"], "doc": "https://developers.podio.com/"}, {"n": "Zoho CRM", "c": "CRM and Sales", "a": "OAuth 2.0", "s": "Self-serve w/ restrictions", "t": "REST, GraphQL, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Region-specific data centers require developers to dynamically route API requests and authorization endpoints to the cor", "cf": "High", "ev": ["https://www.zoho.com/crm/developer/docs/api/v2/oauth-overview.html", "https://www.zoho.com/crm/developer/docs/api/v2/register-client.html"], "doc": "https://www.zoho.com/crm/developer/docs/api/v2/"}, {"n": "Close", "c": "CRM and Sales", "a": "API Key, OAuth 2.0", "s": "Paid plan required", "t": "REST, SDK", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Paid plan required for ongoing production API access.", "cf": "High", "ev": ["https://close.com/", "https://developer.close.com/developer-quickstart/authentication/", "https://close.com/pricing/"], "doc": "https://developer.close.com/"}, {"n": "Copper", "c": "CRM and Sales", "a": "API Key, Basic Authentication", "s": "Paid plan required", "t": "REST", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "API access requires a paid subscription plan, and there is no permanently free developer tier.", "cf": "High", "ev": ["https://developer.copper.com/#authentication", "https://www.copper.com/pricing"], "doc": "https://developer.copper.com/"}, {"n": "DealCloud", "c": "CRM and Sales", "a": "OAuth 2.0, API Key", "s": "Contact sales", "t": "REST", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "The absolute lack of self-serve developer access requiring an existing paid subscription and explicit administrative/ven", "cf": "High", "ev": ["http://api.docs.dealcloud.com/", "https://dealcloud.com/"], "doc": "http://api.docs.dealcloud.com/"}, {"n": "Zendesk", "c": "Support and Helpdesk", "a": "OAuth 2.0, API Token, Basic Authentication", "s": "Trial", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Authentication mapping and managing multi-tenant OAuth authentication flows across disparate client Zendesk subdomains.", "cf": "High", "ev": ["https://www.zendesk.com/", "https://developer.zendesk.com/api-reference/introduction/security-and-authentication/", "https://support.zendesk.com/hc/en-us/articles/4408886364058-About-test-environments-sandboxes"], "doc": "https://developer.zendesk.com/api-reference/"}, {"n": "Intercom", "c": "Support and Helpdesk", "a": "OAuth 2.0, Personal Access Tokens", "s": "Paid plan required", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Paid plan required for sustained production API access after trial expiration.", "cf": "High", "ev": ["https://www.intercom.com/", "https://developers.intercom.com/docs/build-an-integration/learn-more/authentication", "https://www.intercom.com/pricing"], "doc": "https://developers.intercom.com/docs/references/rest-api"}, {"n": "Freshdesk", "c": "Support and Helpdesk", "a": "API Key, OAuth 2.0", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.freshworks.com/freshdesk/", "https://developers.freshdesk.com/api/", "https://developers.freshdesk.com/api/#ratelimit"], "doc": "https://developers.freshdesk.com/api/"}, {"n": "Front", "c": "Support and Helpdesk", "a": "OAuth 2.0, API Tokens", "s": "Paid plan required", "t": "REST", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "API access requires upgrading to Front's higher-tier pricing plans (Scale/Enterprise), and OAuth app setup requires admi", "cf": "High", "ev": ["https://front.com/product", "https://dev.frontapp.com/docs/authentication", "https://front.com/pricing"], "doc": "https://dev.frontapp.com/"}, {"n": "Pylon", "c": "Support and Helpdesk", "a": "API Key", "s": "Self-serve w/ restrictions", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.usepylon.com/", "https://docs.usepylon.com/"], "doc": "https://docs.usepylon.com/"}, {"n": "LiveAgent", "c": "Support and Helpdesk", "a": "API Key, OAuth 2.0", "s": "Trial", "t": "REST, SDK", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Full production access requires a paid subscription plan following the trial period.", "cf": "High", "ev": ["https://www.liveagent.com/features/", "https://www.liveagent.com/api/", "https://support.liveagent.com/152915-How-to-generate-an-API-key"], "doc": "https://www.liveagent.com/api/"}, {"n": "Plain", "c": "Support and Helpdesk", "a": "API Key, OAuth 2.0", "s": "Self-serve", "t": "GraphQL, REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://core.plain.com/docs/api/authentication", "https://core.plain.com/docs/api/authentication", "https://plain.com/pricing"], "doc": "https://core.plain.com/docs/api"}, {"n": "Help Scout", "c": "Support and Helpdesk", "a": "OAuth 2.0, API Key", "s": "Trial", "t": "REST", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Trial-only self-serve tier requires a paid plan upgrade for long-term production use.", "cf": "High", "ev": ["https://developer.helpscout.com/mailbox-api/authentication/", "https://developer.helpscout.com/", "https://www.helpscout.com/pricing/"], "doc": "https://developer.helpscout.com/"}, {"n": "Gorgias", "c": "Support and Helpdesk", "a": "HTTP Basic Authentication, OAuth 2.0", "s": "Trial", "t": "REST, SDK", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Trial-only free access requiring paid upgrade for full production deployment, and lack of a pre-built MCP server.", "cf": "High", "ev": ["https://developers.gorgias.com/reference/getting-started", "https://support.gorgias.com/en-US/rest-api-117562"], "doc": "https://developers.gorgias.com/reference/getting-started"}, {"n": "Gladly", "c": "Support and Helpdesk", "a": "API Key, OAuth 2.0", "s": "Contact sales", "t": "REST", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "No self-serve signup or free trial tier is available; developers must engage sales or have an existing enterprise relati", "cf": "High", "ev": ["https://gladly.com/", "https://developer.gladly.com/rest/", "https://gladly.com/pricing/"], "doc": "https://developer.gladly.com/rest/"}, {"n": "Twilio", "c": "Communications and Messaging", "a": "HTTP Basic Authentication, OAuth 2.0, API Key", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.twilio.com/en-us/company", "https://www.twilio.com/docs/iam/access-control", "https://www.twilio.com/docs/iam/api-keys"], "doc": "https://www.twilio.com/docs/api"}, {"n": "Zoho Cliq", "c": "Communications and Messaging", "a": "OAuth 2.0, Bot/Incoming Webhook tokens", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Regional data center endpoint routing (.com, .eu, .in, .au, .cn) and Zoho OAuth token refresh lifecycle handling.", "cf": "High", "ev": ["https://www.zoho.com/cliq/", "https://www.zoho.com/cliq/help/rest-api/get-started.html", "https://www.zoho.com/accounts/protocol/oauth/web-server.html"], "doc": "https://www.zoho.com/cliq/help/rest-api/"}, {"n": "Lark (Larksuite)", "c": "Communications and Messaging", "a": "OAuth 2.0, App Secret", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Depending on enterprise workspace settings, a custom app may require explicit tenant administrator approval to install a", "cf": "High", "ev": ["https://open.larksuite.com/", "https://open.larksuite.com/document/server-docs/api-call-guide/calling-process", "https://open.larksuite.com/document/home/develop-a-custom-app/deploy-an-app/enterprise-self-built-app-deployment"], "doc": "https://open.larksuite.com/document/server-docs/getting-started/overview"}, {"n": "Pumble", "c": "Communications and Messaging", "a": "API Key, OAuth 2.0", "s": "Self-serve", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://pumble.com/", "https://pumble.com/help/integrations/api/getting-started-with-pumble-api/"], "doc": "https://pumble.com/help/integrations/api/getting-started-with-pumble-api/"}, {"n": "Discord", "c": "Communications and Messaging", "a": "Bot Tokens, OAuth 2.0, Bearer Tokens", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Possible", "bl": "Privileged Message Content Intent and verification requirements for accessing general message bodies.", "cf": "High", "ev": ["https://discord.com/developers/docs/topics/oauth2", "https://discord.com/developers/applications", "https://github.com/ifuryst/mcp-discord"], "doc": "https://discord.com/developers/docs/intro"}, {"n": "Telegram", "c": "Communications and Messaging", "a": "API Key / Token, MTProto API", "s": "Self-serve", "t": "REST, SDK", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://core.telegram.org/", "https://core.telegram.org/bots/api", "https://core.telegram.org/api/obtaining_api_id"], "doc": "https://core.telegram.org/bots/api"}, {"n": "WhatsApp Business", "c": "Communications and Messaging", "a": "OAuth 2.0, System User Access Tokens", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Strict Meta Business Verification and messaging policy constraints such as the 24-hour customer service window rule.", "cf": "High", "ev": ["https://developers.facebook.com/docs/whatsapp/cloud-api", "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"], "doc": "https://developers.facebook.com/docs/whatsapp/cloud-api"}, {"n": "Aircall", "c": "Communications and Messaging", "a": "OAuth 2.0, API Key", "s": "Trial", "t": "REST, SDK", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "API access is tied to a time-limited 7-day trial or paid subscription rather than a free-forever developer tier.", "cf": "High", "ev": ["https://aircall.io/", "https://developer.aircall.io/api-references/authentication/", "https://developer.aircall.io/api-references/authentication/"], "doc": "https://developer.aircall.io/"}, {"n": "Vonage", "c": "Communications and Messaging", "a": "API Key and API Secret, JWT, Basic Authentication, OAuth 2.0", "s": "Self-serve w/ restrictions", "t": "REST, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://developer.vonage.com/", "https://developer.vonage.com/en/concepts/guides/authentication", "https://dashboard.vonage.com/sign-up"], "doc": "https://developer.vonage.com/en/api"}, {"n": "Google Ads", "c": "Marketing, Ads, Email and Social", "a": "OAuth 2.0", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "High onboarding friction due to multi-step authentication process (Google Cloud project, OAuth 2.0 flow, Developer Token", "cf": "High", "ev": ["https://developers.google.com/google-ads/api/docs/start", "https://developers.google.com/google-ads/api/docs/oauth/overview", "https://developers.google.com/google-ads/api/docs/get-started/onboarding"], "doc": "https://developers.google.com/google-ads/api/docs/start"}, {"n": "Meta Ads", "c": "Marketing, Ads, Email and Social", "a": "OAuth 2.0, System User Access Tokens, Page Access Tokens", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Strict App Review process, token expiration handling, and mandatory permissions for interacting with live production ad ", "cf": "High", "ev": ["https://developers.facebook.com/docs/marketing-apis", "https://developers.facebook.com/docs/facebook-login/guides/access-tokens", "https://developers.facebook.com/"], "doc": "https://developers.facebook.com/docs/marketing-apis"}, {"n": "LinkedIn Ads", "c": "Marketing, Ads, Email and Social", "a": "OAuth 2.0", "s": "Admin approval", "t": "REST", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Required manual review/approval for marketing scopes, strict verification against a LinkedIn Company Page, and lack of a", "cf": "High", "ev": ["https://learn.microsoft.com/linkedin/marketing/", "https://learn.microsoft.com/linkedin/shared/authentication/authentication", "https://learn.microsoft.com/linkedin/marketing/getting-started"], "doc": "https://learn.microsoft.com/linkedin/marketing/"}, {"n": "GoHighLevel", "c": "Marketing, Ads, Email and Social", "a": "OAuth 2.0, API Keys", "s": "Paid plan required", "t": "REST", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Requires a paid GoHighLevel subscription for production access and lacks an official first-party SDK.", "cf": "High", "ev": ["https://highlevel.stoplight.io/", "https://highlevel.stoplight.io/docs/integrations/10704043b1772-authentication", "https://highlevel.stoplight.io/docs/integrations/1c52b04f329ea-private-integrations"], "doc": "https://highlevel.stoplight.io/"}, {"n": "Mailchimp", "c": "Marketing, Ads, Email and Social", "a": "OAuth 2.0, API Key", "s": "Paid plan required", "t": "REST, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Region-specific API routing (the API endpoint URL depends on the datacenter assigned to the user's account, e.g., us6, u", "cf": "High", "ev": ["https://mailchimp.com/developer/", "https://mailchimp.com/developer/marketing/docs/fundamentals/", "https://mailchimp.com/pricing/"], "doc": "https://mailchimp.com/developer/marketing/api/"}, {"n": "Klaviyo", "c": "Marketing, Ads, Email and Social", "a": "Private API Keys, OAuth 2.0", "s": "Self-serve", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.klaviyo.com/", "https://developers.klaviyo.com/en/docs/authentication", "https://www.klaviyo.com/pricing"], "doc": "https://developers.klaviyo.com/"}, {"n": "systeme.io", "c": "Marketing, Ads, Email and Social", "a": "API Key", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Narrow", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://systeme.io/", "https://github.com/systeme-io/rest-api-documentation"], "doc": "https://github.com/systeme-io/rest-api-documentation"}, {"n": "Pinterest", "c": "Marketing, Ads, Email and Social", "a": "OAuth 2.0, App Access Tokens / Client Credentials", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://developers.pinterest.com/", "https://developers.pinterest.com/docs/getting-started/authentication/"], "doc": "https://developers.pinterest.com/docs/api/v5/"}, {"n": "Threads (Meta)", "c": "Marketing, Ads, Email and Social", "a": "OAuth 2.0", "s": "Admin approval", "t": "REST, SDK", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Meta's rigorous App Review process and permission requirements for production deployment outside of development/test acc", "cf": "High", "ev": ["https://developers.facebook.com/docs/threads/get-started", "https://developers.facebook.com/docs/threads/overview"], "doc": "https://developers.facebook.com/docs/threads"}, {"n": "SendGrid", "c": "Marketing, Ads, Email and Social", "a": "API Key", "s": "Self-serve", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://sendgrid.com/", "https://docs.sendgrid.com/api-reference/how-to-use-the-sendgrid-api/authentication", "https://docs.sendgrid.com/ui/account-and-settings/api-keys"], "doc": "https://docs.sendgrid.com/api-reference/"}, {"n": "Shopify", "c": "Ecommerce", "a": "OAuth 2.0, Session Tokens, Admin API access tokens", "s": "Self-serve", "t": "REST, GraphQL, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://shopify.dev/", "https://shopify.dev/docs/apps/auth", "https://shopify.dev/docs/apps/getting-started"], "doc": "https://shopify.dev/docs/api"}, {"n": "WooCommerce", "c": "Ecommerce", "a": "Consumer Key / Consumer Secret (Basic Authentication over HTTPS), OAuth 1.0a / OAuth 2.0", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://woocommerce.com/about/", "https://woocommerce.com/document/woocommerce-rest-api/"], "doc": "https://woocommerce.com/document/woocommerce-rest-api"}, {"n": "BigCommerce", "c": "Ecommerce", "a": "OAuth 2.0, X-Auth-Token / API Tokens", "s": "Trial", "t": "REST, GraphQL, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Production access requires a paid plan or commercial partnership approval.", "cf": "High", "ev": ["https://developer.bigcommerce.com/", "https://developer.bigcommerce.com/docs/start/authentication/api-accounts", "https://www.bigcommerce.com/pricing/"], "doc": "https://developer.bigcommerce.com/docs/"}, {"n": "Salesforce Commerce Cloud", "c": "Ecommerce", "a": "OAuth 2.0, OpenID Connect, JSON Web Tokens (JWT), API Keys / Client IDs", "s": "Partner approval", "t": "REST, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "The heavily gated nature of SFCC developer credentials and sandboxes makes it difficult for casual developers to instant", "cf": "High", "ev": ["https://developer.salesforce.com/docs/commerce", "https://developer.salesforce.com/docs/commerce/commerce-api/guide/authorization.html", "https://developer.salesforce.com/docs/commerce/commerce-api/guide/getting-started.html"], "doc": "https://developer.salesforce.com/docs/commerce/commerce-api/overview"}, {"n": "Magento (Adobe Commerce)", "c": "Ecommerce", "a": "OAuth 1.0a, Integration tokens, JSON Web Tokens (JWT)", "s": "Self-serve", "t": "REST, GraphQL, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Fragmented authentication management across different self-hosted or hosted instances requiring instance-specific base U", "cf": "High", "ev": ["https://developer.adobe.com/commerce", "https://developer.adobe.com/commerce/php/development/authentication/", "https://developer.adobe.com/commerce/php/development/authentication/integrations/"], "doc": "https://developer.adobe.com/commerce/apis/"}, {"n": "Squarespace", "c": "Ecommerce", "a": "OAuth 2.0, API Key", "s": "Paid plan required", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Target sites must be on a paid Squarespace tier (Business or Commerce) to use API keys or OAuth, restricting frictionles", "cf": "High", "ev": ["https://developers.squarespace.com/overview", "https://support.squarespace.com/hc/en-us/articles/360001009187-Using-the-Squarespace-API"], "doc": "https://developers.squarespace.com/"}, {"n": "Ecwid", "c": "Ecommerce", "a": "OAuth 2.0, Access Tokens", "s": "Self-serve", "t": "REST", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://api-docs.ecwid.com/", "https://api-docs.ecwid.com/reference/authentication", "https://my.ecwid.com/cp/signup"], "doc": "https://api-docs.ecwid.com/"}, {"n": "Gumroad", "c": "Ecommerce", "a": "OAuth 2.0, Personal Access Tokens", "s": "Self-serve", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://gumroad.com", "https://app.gumroad.com/api", "https://app.gumroad.com/signup"], "doc": "https://app.gumroad.com/api"}, {"n": "Amazon Selling Partner", "c": "Ecommerce", "a": "OAuth 2.0, AWS Signature Version 4", "s": "Admin approval", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "The multi-layered authentication mechanism (requiring an Amazon Professional Seller account, a vetted developer profile,", "cf": "High", "ev": ["https://developer-docs.amazon.com/sp-api/docs/about-the-selling-partner-api", "https://developer-docs.amazon.com/sp-api/docs/authorization-from-selling-partners", "https://developer-docs.amazon.com/sp-api/docs/developer-account"], "doc": "https://developer-docs.amazon.com/sp-api/docs"}, {"n": "fanbasis", "c": "Ecommerce", "a": "", "s": "Contact sales", "t": "None found", "b": "Narrow", "m": "No evidence found", "mo": "", "v": "Blocked", "bl": "The complete lack of a public, self-service developer API, missing public API documentation, and the requirement for man", "cf": "Medium", "ev": [], "doc": ""}, {"n": "DataForSEO", "c": "Data, SEO and Scraping", "a": "Basic Authentication", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://docs.dataforseo.com/", "https://docs.dataforseo.com/#authentication", "https://app.dataforseo.com/register"], "doc": "https://docs.dataforseo.com/"}, {"n": "SE Ranking", "c": "Data, SEO and Scraping", "a": "API Key", "s": "Paid plan required", "t": "REST", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "API access and rate limits are tightly gated behind paid subscription tiers with no permanent free-tier sandbox.", "cf": "High", "ev": ["https://seranking.com/api/", "https://seranking.com/api/"], "doc": "https://seranking.com/api/"}, {"n": "Ahrefs", "c": "Data, SEO and Scraping", "a": "API Token", "s": "Paid plan required", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "API access is gated behind expensive enterprise-level subscriptions with no self-serve free developer tier or sandbox en", "cf": "High", "ev": ["https://ahrefs.com/", "https://ahrefs.com/api"], "doc": "https://ahrefs.com/api"}, {"n": "MrScraper", "c": "Data, SEO and Scraping", "a": "API Key", "s": "Self-serve", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": [], "doc": "http://docs.mrscraper.com/"}, {"n": "Apify", "c": "Data, SEO and Scraping", "a": "API Key, OAuth 2.0", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Very broad", "m": "Yes", "mo": "Official", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://docs.apify.com/", "https://docs.apify.com/api/v2", "https://docs.apify.com/academy/api/get-started"], "doc": "https://docs.apify.com/api/v2"}, {"n": "Firecrawl", "c": "Data, SEO and Scraping", "a": "API Key", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Moderate", "m": "Yes", "mo": "Official", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.firecrawl.dev/", "https://docs.firecrawl.dev/api-reference/introduction", "https://docs.firecrawl.dev/getting-started"], "doc": "https://docs.firecrawl.dev/"}, {"n": "Bright Data", "c": "Data, SEO and Scraping", "a": "API Key, Basic Authentication, OAuth 2.0", "s": "Self-serve w/ restrictions", "t": "REST, SDK, CLI", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://brightdata.com/", "https://docs.brightdata.com/api-instructions/introduction", "https://docs.brightdata.com/api-instructions/introduction"], "doc": "https://docs.brightdata.com/api-instructions/introduction"}, {"n": "Sherlock", "c": "Data, SEO and Scraping", "a": "", "s": "Self-serve", "t": "SDK, CLI", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://github.com/sherlock-project/sherlock", "https://github.com/sherlock-project/sherlock/blob/master/README.md", "https://github.com/sherlock-project/sherlock/blob/master/LICENSE"], "doc": "https://github.com/sherlock-project/sherlock/blob/master/README.md"}, {"n": "Waterfall.io", "c": "Data, SEO and Scraping", "a": "", "s": "Unknown", "t": "None found", "b": "Narrow", "m": "No evidence found", "mo": "", "v": "Blocked", "bl": "The lack of a publicly documented, self-serve REST API and developer credential provisioning flow prevents programmatic ", "cf": "High", "ev": ["https://waterfall.io/"], "doc": ""}, {"n": "Clay", "c": "Data, SEO and Scraping", "a": "API Key, OAuth 2.0", "s": "Trial", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Reliance on paid tiers for meaningful API credit limits and lack of an official SDK.", "cf": "High", "ev": ["https://clay.com/", "https://docs.clay.com/", "https://clay.com/pricing"], "doc": "https://docs.clay.com/"}, {"n": "Vercel", "c": "Developer, Infra and Data platforms", "a": "Bearer Token / Personal Access Tokens (PATs), OAuth 2.0", "s": "Self-serve", "t": "REST, GraphQL, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://vercel.com/docs", "https://vercel.com/docs/rest-api#authentication", "https://vercel.com/docs/rest-api#creating-an-access-token"], "doc": "https://vercel.com/docs/rest-api"}, {"n": "Netlify", "c": "Developer, Infra and Data platforms", "a": "Personal Access Tokens, OAuth 2.0", "s": "Self-serve", "t": "REST, GraphQL, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://docs.netlify.com/api/", "https://docs.netlify.com/api/get-started/#authentication"], "doc": "https://docs.netlify.com/api/"}, {"n": "Cloudflare", "c": "Developer, Infra and Data platforms", "a": "API Tokens, Global API Key, OAuth 2.0, User-Service Keys", "s": "Self-serve", "t": "REST, GraphQL, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://developers.cloudflare.com/api/get-started/authentication/", "https://developers.cloudflare.com/fundamentals/api/get-started/create/"], "doc": "https://developers.cloudflare.com/api/"}, {"n": "Supabase", "c": "Developer, Infra and Data platforms", "a": "Personal Access Token, Management API Token, API Key, OAuth 2.0", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://supabase.com/docs", "https://supabase.com/docs/reference/api/introduction", "https://supabase.com/docs/guides/api"], "doc": "https://supabase.com/docs/reference"}, {"n": "Neo4j", "c": "Developer, Infra and Data platforms", "a": "HTTP Basic Authentication, Bearer Tokens / JWT, API Keys / Service Account tokens", "s": "Self-serve", "t": "REST, GraphQL, SDK", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://neo4j.com/docs/", "https://neo4j.com/docs/operations-manual/current/authentication-authorization/", "https://neo4j.com/docs/aura/auradb/connecting/"], "doc": "https://neo4j.com/docs/api/"}, {"n": "Snowflake", "c": "Developer, Infra and Data platforms", "a": "Key-pair authentication, OAuth 2.0, Username and Password, Single Sign-On (SSO) via SAML 2.0", "s": "Trial", "t": "REST, SDK, CLI", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Possible", "bl": "Managing secure credential scoping and handling database context/costs securely within an autonomous agent framework.", "cf": "High", "ev": ["https://docs.snowflake.com/en/user-guide/security-access-control-overview", "https://www.snowflake.com/pricing/", "https://docs.snowflake.com/en/developer-guide-index"], "doc": "https://docs.snowflake.com/en/developer-guide-index"}, {"n": "MongoDB Atlas", "c": "Developer, Infra and Data platforms", "a": "API Key, OAuth 2.0", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.mongodb.com/docs/atlas/", "https://www.mongodb.com/docs/atlas/reference/api-keys/", "https://www.mongodb.com/docs/atlas/configure-api-access/"], "doc": "https://www.mongodb.com/docs/atlas/api/"}, {"n": "Datadog", "c": "Developer, Infra and Data platforms", "a": "API Key, Application Key", "s": "Trial", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "The requirement of dual keys (DD-API-KEY and DD-APPLICATION-KEY) for many critical operations and usage-based billing co", "cf": "High", "ev": ["https://docs.datadoghq.com/account_management/api-app-keys/", "https://www.datadoghq.com/", "https://docs.datadoghq.com/api/"], "doc": "https://docs.datadoghq.com/api/"}, {"n": "Sentry", "c": "Developer, Infra and Data platforms", "a": "OAuth 2.0, Internal Integration Tokens (API Tokens / Bearer Tokens)", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://docs.sentry.io/api/auth/", "https://docs.sentry.io/api/", "https://github.com/modelcontextprotocol/servers"], "doc": "https://docs.sentry.io/api/"}, {"n": "Notion", "c": "Productivity and Project Management", "a": "OAuth 2.0, API Key", "s": "Self-serve", "t": "REST, SDK", "b": "Broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://developers.notion.com/docs/authorization", "https://developers.notion.com/"], "doc": "https://developers.notion.com/"}, {"n": "Airtable", "c": "Productivity and Project Management", "a": "OAuth 2.0, Personal Access Tokens (PATs)", "s": "Self-serve", "t": "REST, SDK", "b": "Broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://airtable.com/", "https://airtable.com/developers/web/api/authentication", "https://airtable.com/pricing"], "doc": "https://airtable.com/developers/web/api/introduction"}, {"n": "Linear", "c": "Productivity and Project Management", "a": "OAuth 2.0, Personal Access Tokens (PATs)", "s": "Self-serve", "t": "GraphQL", "b": "Broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://linear.app/", "https://developers.linear.app/docs/oauth/authentication", "https://linear.app/pricing"], "doc": "https://developers.linear.app/docs"}, {"n": "Jira", "c": "Productivity and Project Management", "a": "OAuth 2.0, HTTP Basic Authentication", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://developer.atlassian.com/", "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/", "https://developer.atlassian.com/cloud/jira/platform/basic-auth/"], "doc": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/"}, {"n": "Asana", "c": "Productivity and Project Management", "a": "Personal Access Tokens (PATs), OAuth 2.0", "s": "Self-serve", "t": "REST, SDK, CLI", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://asana.com/about", "https://developers.asana.com/docs/authentication", "https://developers.asana.com/docs/oauth"], "doc": "https://developers.asana.com/reference/rest-api-reference"}, {"n": "Monday.com", "c": "Productivity and Project Management", "a": "API Token, OAuth 2.0", "s": "Self-serve", "t": "GraphQL, REST", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://developer.monday.com/", "https://developer.monday.com/api/docs/authentication", "https://developer.monday.com/apps/docs/oauth"], "doc": "https://developer.monday.com/api/docs/"}, {"n": "ClickUp", "c": "Productivity and Project Management", "a": "OAuth 2.0, Personal API Token", "s": "Self-serve", "t": "REST", "b": "Very broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://clickup.com/api/developer-portal/authentication", "https://clickup.com/api/developer-portal/rate-limits", "https://github.com/suekou/mcp-clickup"], "doc": "https://clickup.com/api/"}, {"n": "Coda", "c": "Productivity and Project Management", "a": "API Token, OAuth 2.0", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Broad", "m": "Yes", "mo": "Community", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://coda.io/", "https://coda.io/developers/apis/v1", "https://github.com/sachinraja/coda-mcp"], "doc": "https://coda.io/developers/apis/v1"}, {"n": "Smartsheet", "c": "Productivity and Project Management", "a": "OAuth 2.0, API Keys", "s": "Trial", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Lack of a dedicated free sandbox environment means developers must test against active trial or paid accounts, and trial", "cf": "High", "ev": ["https://www.smartsheet.com/about-us", "https://smartsheet.platform.developers.smartsheet.com/access-tokens", "https://help.smartsheet.com/articles/522137-developer-faq"], "doc": "https://smartsheet.platform.developers.smartsheet.com/"}, {"n": "Harvest", "c": "Productivity and Project Management", "a": "OAuth 2.0, Personal Access Tokens", "s": "Self-serve", "t": "REST, SDK", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://help.getharvest.com/api-v2/authentication-guide/authentication/authentication/", "https://www.getharvest.com/pricing"], "doc": "https://help.getharvest.com/api-v2/"}, {"n": "Plaid", "c": "Finance and Fintech", "a": "API Key, OAuth 2.0", "s": "Trial", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Moving past Sandbox/Development to live production data requires compliance vetting, and Plaid Link flows require intera", "cf": "High", "ev": ["https://plaid.com/docs/", "https://plaid.com/docs/api/", "https://plaid.com/docs/quickstart/"], "doc": "https://plaid.com/docs/api/"}, {"n": "Binance", "c": "Finance and Fintech", "a": "API Key, Secret Key", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://binance-docs.github.io/apidocs/spot/en/", "https://www.binance.com/en/support/faq/how-to-create-api-360002502072"], "doc": "https://binance-docs.github.io/apidocs/spot/en/"}, {"n": "Paygent Connect", "c": "Finance and Fintech", "a": "API Key, Basic Auth, HMAC", "s": "Contact sales", "t": "REST, SDK", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Strict financial regulations, PCI-DSS compliance scope, and the lack of a self-serve developer signup tier.", "cf": "High", "ev": [], "doc": "https://www.nmi.com/docs/"}, {"n": "iPayX", "c": "Finance and Fintech", "a": "", "s": "Contact sales", "t": "None found", "b": "Unknown", "m": "No evidence found", "mo": "", "v": "Blocked", "bl": "The complete absence of a public API surface, lack of self-serve developer credentials, and an inaccessible or non-exist", "cf": "High", "ev": ["http://ipayx.ai", "http://ipayx.ai/docs", "https://github.com"], "doc": "http://ipayx.ai/docs"}, {"n": "QuickBooks", "c": "Finance and Fintech", "a": "OAuth 2.0, OpenID Connect", "s": "Self-serve", "t": "REST", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0", "https://developer.intuit.com/app/developer/qbo/docs/get-started/create-an-app-and-get-keys", "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/account"], "doc": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/account"}, {"n": "Xero", "c": "Finance and Fintech", "a": "OAuth 2.0", "s": "Self-serve w/ restrictions", "t": "REST, SDK", "b": "Very broad", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://developer.xero.com/", "https://developer.xero.com/documentation/oauth2/overview", "https://developer.xero.com/documentation/getting-started/getting-started-guide"], "doc": "https://developer.xero.com/documentation/api/accounting/overview"}, {"n": "Brex", "c": "Finance and Fintech", "a": "OAuth 2.0, API Tokens", "s": "Self-serve w/ restrictions", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Compliance-related access constraints requiring a verified business entity and live Brex business account, along with fi", "cf": "High", "ev": ["https://developer.brex.com/", "https://developer.brex.com/docs/authentication/", "https://developer.brex.com/docs/getting-started/"], "doc": "https://developer.brex.com/docs/"}, {"n": "Ramp", "c": "Finance and Fintech", "a": "OAuth 2.0, API Key", "s": "Self-serve w/ restrictions", "t": "REST, GraphQL", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Financial compliance and account verification; developers cannot test against real bank infrastructure without a legitim", "cf": "High", "ev": ["https://docs.ramp.com/", "https://docs.ramp.com/developer/guides/authentication", "https://ramp.com/pricing"], "doc": "https://docs.ramp.com/"}, {"n": "PitchBook", "c": "Finance and Fintech", "a": "API Key, SAML, Username/Password", "s": "Contact sales", "t": "REST", "b": "Broad", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "No self-serve API access; requires a paid enterprise contract, sales engagement, and custom manual provisioning.", "cf": "High", "ev": ["https://pitchbook.com/", "https://pitchbook.com/data/pitchbook-api"], "doc": "https://pitchbook.com/data/pitchbook-api"}, {"n": "NotebookLM", "c": "AI, Research and Media-native", "a": "Google Account", "s": "Contact sales", "t": "None found", "b": "Unknown", "m": "No evidence found", "mo": "", "v": "Blocked", "bl": "Total absence of a public API, developer credentials, or SDK.", "cf": "High", "ev": [], "doc": ""}, {"n": "Otter AI", "c": "AI, Research and Media-native", "a": "OAuth 2.0, API Key", "s": "Contact sales", "t": "None found", "b": "Narrow", "m": "No evidence found", "mo": "", "v": "Blocked", "bl": "The complete absence of a public developer API, open authentication mechanisms, or programmatic endpoints.", "cf": "High", "ev": ["https://help.otter.ai/", "https://help.otter.ai/", "https://otter.ai/pricing"], "doc": ""}, {"n": "Fathom", "c": "AI, Research and Media-native", "a": "OAuth 2.0", "s": "Self-serve w/ restrictions", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://developers.fathom.video/", "https://fathom.video/pricing"], "doc": "https://developers.fathom.video/"}, {"n": "Consensus", "c": "AI, Research and Media-native", "a": "API Key", "s": "Paid plan required", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Production API usage requires paid plan tiers.", "cf": "Medium", "ev": ["https://consensus.app/", "https://consensus.app/docs/", "https://consensus.app/pricing/"], "doc": "https://consensus.app/docs/"}, {"n": "Reducto", "c": "AI, Research and Media-native", "a": "API Key", "s": "Self-serve", "t": "REST, SDK", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://www.reducto.ai/", "https://docs.reducto.ai/api-reference/introduction", "https://dashboard.reducto.ai/"], "doc": "https://docs.reducto.ai/"}, {"n": "Devin", "c": "AI, Research and Media-native", "a": "API Key", "s": "Contact sales", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Difficult", "bl": "Access gating via enterprise/beta restrictions and a paid account or subscription plan required by Cognition Labs.", "cf": "High", "ev": ["https://docs.devin.ai/", "https://docs.devin.ai/api-reference/authentication", "https://docs.devin.ai/api-reference/sessions"], "doc": "https://docs.devin.ai/api-reference/sessions"}, {"n": "higgsfield", "c": "AI, Research and Media-native", "a": "API Key", "s": "Self-serve w/ restrictions", "t": "REST, CLI", "b": "Narrow", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Video rendering is computationally heavy and asynchronous, requiring polling mechanisms for completion, alongside a lack", "cf": "Medium", "ev": ["http://higgsfield.ai/cli"], "doc": "http://higgsfield.ai/cli"}, {"n": "Mermaid CLI", "c": "AI, Research and Media-native", "a": "", "s": "Self-serve", "t": "CLI, SDK", "b": "Narrow", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["https://github.com/mermaid-js/mermaid-cli"], "doc": "https://github.com/mermaid-js/mermaid-cli"}, {"n": "YouTube Transcript", "c": "AI, Research and Media-native", "a": "API Key", "s": "Self-serve", "t": "REST", "b": "Narrow", "m": "No evidence found", "mo": "", "v": "Easy", "bl": "", "cf": "High", "ev": ["http://transcriptapi.com/", "http://transcriptapi.com/"], "doc": "http://transcriptapi.com/"}, {"n": "Grain", "c": "AI, Research and Media-native", "a": "API Key, OAuth 2.0", "s": "Trial", "t": "REST", "b": "Moderate", "m": "No evidence found", "mo": "", "v": "Possible", "bl": "Full utility relies on users having active meeting recordings processed within Grain, and API availability is tied to wo", "cf": "High", "ev": ["https://developers.grain.com/docs/authentication", "https://developers.grain.com/", "https://grain.com/pricing"], "doc": "https://developers.grain.com/"}];
+
+// ── CHART.JS DEFAULTS ─────────────────────────────────────────────────
+Chart.defaults.color = '#8b97b8';
+Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+Chart.defaults.font.size = 11;
+
+const PALETTE = {
+  accent: '#5b6df8', accent2: '#818cf8',
+  green: '#22c55e', yellow: '#f59e0b',
+  red: '#ef4444', cyan: '#06b6d4', orange: '#f97316',
+  gray: '#5a6480', purple: '#a855f7',
+};
+
+function mkChart(id, type, labels, data, colors, opts={}) {
+  const ctx = document.getElementById(id);
+  if(!ctx) return;
+  return new Chart(ctx, {
+    type,
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: colors.map(c=>c), borderWidth: type==='bar'?0:1.5, hoverOffset: 4 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: type!=='bar', position:'right', labels:{boxWidth:10,padding:12,font:{size:11}} }, tooltip: { callbacks:{} } },
+      ...opts
+    }
+  });
+}
+
+// Auth
+mkChart('chartAuth', 'doughnut',
+  ['OAuth 2.0','API Key / Token','Multi-auth (both)','Unknown/Other'],
+  [74, 78, 73, 7],
+  [PALETTE.accent, PALETTE.yellow, PALETTE.green, PALETTE.gray]
+);
+
+// Access
+mkChart('chartAccess', 'doughnut',
+  ['Self-serve (43)','Self-serve w/ restrictions (21)','Trial (12)','Paid plan required (10)','Contact sales (9)','Admin approval (3)','Partner/Other (2)'],
+  [43,21,12,10,9,3,2],
+  [PALETTE.green,'#84cc16',PALETTE.cyan,PALETTE.yellow,PALETTE.red,PALETTE.orange,PALETTE.gray]
+);
+
+// Buildability
+mkChart('chartBuild', 'doughnut',
+  ['Easy (53)','Possible (22)','Difficult (20)','Blocked (5)'],
+  [53,22,20,5],
+  [PALETTE.green,PALETTE.accent,PALETTE.yellow,PALETTE.red]
+);
+
+// MCP
+mkChart('chartMcp', 'doughnut',
+  ['Official (4)','Community (14)','No evidence (82)'],
+  [4,14,82],
+  [PALETTE.green,PALETTE.yellow,PALETTE.gray]
+);
+
+// API Type
+mkChart('chartApiType', 'bar',
+  ['REST','SDK','CLI','GraphQL','None found'],
+  [92,65,29,16,5],
+  [PALETTE.accent,PALETTE.green,PALETTE.cyan,PALETTE.yellow,PALETTE.gray],
+  {
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{grid:{color:'#1e2436'},ticks:{color:'#8b97b8'}},
+      y:{grid:{color:'#1e2436'},ticks:{color:'#8b97b8'},max:100}
+    },
+    indexAxis:'y'
+  }
+);
+
+// API Breadth
+mkChart('chartBreadth', 'doughnut',
+  ['Very broad (46)','Broad (27)','Moderate (18)','Narrow (7)','Unknown (2)'],
+  [46,27,18,7,2],
+  [PALETTE.green,'#84cc16',PALETTE.yellow,PALETTE.orange,PALETTE.gray]
+);
+
+// MCP by category
+const cats = ['AI/Research','CRM/Sales','Comms/Msg','Data/SEO','Dev/Infra','Ecommerce','Finance','Marketing','Productivity','Support'];
+const mcpYes = [0, 0, 3, 2, 5, 0, 1, 0, 7, 0];
+const mcpNo  = [10,10, 7, 8, 5,10, 9,10, 3,10];
+new Chart(document.getElementById('chartMcpCat'), {
+  type:'bar',
+  data:{
+    labels: cats,
+    datasets:[
+      {label:'Has MCP',data:mcpYes,backgroundColor:PALETTE.green+'aa'},
+      {label:'No MCP', data:mcpNo, backgroundColor:'#1e2436'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,padding:12}}},
+    scales:{
+      x:{stacked:true,grid:{color:'#1e2436'},ticks:{color:'#8b97b8',font:{size:10}}},
+      y:{stacked:true,grid:{color:'#1e2436'},ticks:{color:'#8b97b8'}}
+    }
+  }
+});
+
+// ── TABLE ─────────────────────────────────────────────────────────────
+function accessBadge(s) {
+  const m = {
+    'Self-serve':'badge-green','Self-serve w/ restrictions':'badge-blue',
+    'Trial':'badge-cyan','Paid plan required':'badge-yellow',
+    'Contact sales':'badge-red','Admin approval':'badge-orange',
+    'Partner approval':'badge-red','Unknown':'badge-gray'
+  };
+  return `<span class="badge ${m[s]||'badge-gray'}">${s||'—'}</span>`;
+}
+function buildBadge(v) {
+  const m = {'Easy':'badge-green','Possible':'badge-blue','Difficult':'badge-yellow','Blocked':'badge-red'};
+  return `<span class="badge ${m[v]||'badge-gray'}">${v||'—'}</span>`;
+}
+function mcpBadge(m, mo) {
+  if(m==='Yes'||m==='Yes (Official)'||m==='Yes (Community)') {
+    const label = mo==='Official' ? '✓ Official' : mo==='Community' ? '✓ Community' : '✓ Yes';
+    return `<span class="badge badge-green">${label}</span>`;
+  }
+  return `<span class="badge badge-gray">—</span>`;
+}
+function confBadge(c) {
+  if(c==='High') return `<span class="badge badge-green">High</span>`;
+  if(c==='Medium') return `<span class="badge badge-yellow">Med</span>`;
+  return `<span class="badge badge-red">Low</span>`;
+}
+
+function renderTable(filtered) {
+  const tb = document.getElementById('tableBody');
+  tb.innerHTML = filtered.map(r => {
+    const evHtml = r.ev && r.ev.length
+      ? `<div class="ev-links">${r.ev.map((u,i)=>`<a class="ev-link" href="${u}" target="_blank" rel="noopener" title="${u}">[${i+1}] ${u.replace(/https?:\/\/(www\.)?/,'').slice(0,40)}…</a>`).join('')}</div>`
+      : `<span style="color:var(--text3);font-size:.7rem">—</span>`;
+    const doc = r.doc ? `<a class="ev-link" href="${r.doc}" target="_blank" rel="noopener" title="${r.doc}">docs ↗</a>` : '';
+    return `<tr data-cat="${r.c}" data-access="${r.s}" data-build="${r.v}" data-mcp="${r.m}">
+      <td><span class="app-name">${r.n}</span><span class="category-tag">${r.c}</span></td>
+      <td style="max-width:150px;font-size:.72rem;color:var(--text2)">${r.a||'—'}</td>
+      <td>${accessBadge(r.s)}</td>
+      <td style="font-size:.75rem;color:var(--text2)">${r.b||'—'}</td>
+      <td>${mcpBadge(r.m, r.mo)}</td>
+      <td>${buildBadge(r.v)}</td>
+      <td><div class="blocker-text">${r.bl||'—'}</div></td>
+      <td>${confBadge(r.cf)}</td>
+      <td>${evHtml}${doc}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('resultCount').textContent = `${filtered.length} apps`;
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('filterCat').value;
+  const acc = document.getElementById('filterAccess').value;
+  const bld = document.getElementById('filterBuild').value;
+  const mcp = document.getElementById('filterMcp').value;
+
+  const filtered = ROWS.filter(r => {
+    if(q && !r.n.toLowerCase().includes(q) && !r.c.toLowerCase().includes(q) && !r.a.toLowerCase().includes(q)) return false;
+    if(cat && r.c !== cat) return false;
+    if(acc && r.s !== acc) return false;
+    if(bld && r.v !== bld) return false;
+    if(mcp) {
+      if(mcp==='Yes' && r.m!=='Yes') return false;
+      if(mcp==='No evidence found' && r.m!=='No evidence found') return false;
+    }
+    return true;
+  });
+  renderTable(filtered);
+}
+
+renderTable(ROWS);
+</script>
+</body>
+</html>

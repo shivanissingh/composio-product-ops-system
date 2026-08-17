@@ -1,74 +1,125 @@
 {
   "meta": {
     "source_file": "first_pass_results.jsonl (final_results.jsonl not found)",
-    "total_records_analysed": 3
+    "total_records_analysed": 100
   },
   "key_findings": [
     {
-      "headline": "100.0% of apps (3/3) are self-serve or trial — developers can obtain credentials without talking to sales.",
-      "composio_implication": "More than half the catalogue can be onboarded programmatically with no commercial gate, making automated credential provisioning and CI testing immediately viable for this block.  The remaining 0.0% (0 apps) require outreach before Composio can ship a connector.",
+      "headline": "76.0% of apps (76/100) are self-serve or trial — developers can obtain credentials without talking to sales.",
+      "composio_implication": "More than half the catalogue can be onboarded programmatically with no commercial gate, making automated credential provisioning and CI testing immediately viable for this block.  The remaining 23.0% (23 apps) require outreach before Composio can ship a connector.",
       "supporting_metrics": {
-        "low_friction_count": 3,
-        "low_friction_pct": 100.0,
-        "gated_count": 0,
-        "gated_pct": 0.0,
+        "low_friction_count": 76,
+        "low_friction_pct": 76.0,
+        "gated_count": 23,
+        "gated_pct": 23.0,
         "status_distribution": {
           "Self-serve": {
+            "count": 43,
+            "pct": 43.0
+          },
+          "Self-serve w/ restrictions": {
+            "count": 21,
+            "pct": 21.0
+          },
+          "Trial": {
+            "count": 12,
+            "pct": 12.0
+          },
+          "Paid plan required": {
+            "count": 10,
+            "pct": 10.0
+          },
+          "Contact sales": {
+            "count": 9,
+            "pct": 9.0
+          },
+          "Admin approval": {
             "count": 3,
-            "pct": 100.0
+            "pct": 3.0
+          },
+          "Partner approval": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Unknown": {
+            "count": 1,
+            "pct": 1.0
           }
         }
       }
     },
     {
-      "headline": "OAuth is present in 100.0% of apps and API keys/tokens in 100.0%.  100.0% support both, indicating Composio needs to handle dual-auth flows.",
+      "headline": "OAuth is present in 74.0% of apps and API keys/tokens in 78.0%.  73.0% support both, indicating Composio needs to handle dual-auth flows.",
       "composio_implication": "The connector SDK must natively support both OAuth 2.0 and API-key flows — single-auth-mode connectors will be incomplete for a large share of the catalogue.  The multi-auth cohort is the highest-priority test case for Composio's credential orchestration layer.",
       "supporting_metrics": {
-        "oauth_pct": 100.0,
-        "api_key_pct": 100.0,
-        "multi_auth_pct": 100.0
+        "oauth_pct": 74.0,
+        "api_key_pct": 78.0,
+        "multi_auth_pct": 73.0
       }
     },
     {
-      "headline": "3 apps (100.0% of the catalogue) are 'Easy Wins' — self-serve access AND broad API surface — requiring no sales outreach to ship a production connector.",
-      "composio_implication": "Composio should prioritise these 3 apps for the first connector release wave.  In parallel, the 0 'Outreach Target' apps (gated but high-value) represent the highest-ROI partnership pipeline.",
+      "headline": "59 apps (59.0% of the catalogue) are 'Easy Wins' — self-serve access AND broad API surface — requiring no sales outreach to ship a production connector.",
+      "composio_implication": "Composio should prioritise these 59 apps for the first connector release wave.  In parallel, the 14 'Outreach Target' apps (gated but high-value) represent the highest-ROI partnership pipeline.",
       "supporting_metrics": {
-        "easy_win_count": 3,
-        "easy_win_pct": 100.0,
-        "outreach_target_count": 0,
+        "easy_win_count": 59,
+        "easy_win_pct": 59.0,
+        "outreach_target_count": 14,
         "sample_easy_win_apps": [
-          "GitHub",
-          "Slack",
-          "Stripe"
+          "Airtable",
+          "Apify",
+          "Asana",
+          "Attio",
+          "BigCommerce",
+          "Binance",
+          "Bright Data",
+          "ClickUp",
+          "Cloudflare",
+          "Coda"
         ],
         "quadrant_distribution": {
           "Easy Win": {
+            "count": 59,
+            "pct": 59.0
+          },
+          "Quick Prototype": {
+            "count": 17,
+            "pct": 17.0
+          },
+          "Outreach Target": {
+            "count": 14,
+            "pct": 14.0
+          },
+          "Deprioritize": {
+            "count": 7,
+            "pct": 7.0
+          },
+          "Unclassified": {
             "count": 3,
-            "pct": 100.0
+            "pct": 3.0
           }
         }
       }
     },
     {
-      "headline": "Only 100.0% of apps (3/3) have any MCP server, and just 66.7% have an *official* one — the MCP ecosystem is nascent for most of this catalogue.",
+      "headline": "Only 18.0% of apps (18/100) have any MCP server, and just 4.0% have an *official* one — the MCP ecosystem is nascent for most of this catalogue.",
       "composio_implication": "Building MCP-compatible connectors is a genuine differentiator for Composio: most apps do not yet have first-party MCP coverage.  Shipping MCP wrappers for the Easy Win cohort before vendors do creates a strong moat.",
       "supporting_metrics": {
-        "mcp_yes_count": 3,
-        "mcp_yes_pct": 100.0,
-        "official_mcp_count": 2,
-        "official_mcp_pct": 66.7,
+        "mcp_yes_count": 18,
+        "mcp_yes_pct": 18.0,
+        "official_mcp_count": 4,
+        "official_mcp_pct": 4.0,
         "mcp_distribution": {
           "official": {
-            "count": 2,
-            "pct": 66.7
+            "count": 4,
+            "pct": 4.0
           },
           "third_party_or_community": {
-            "count": 1,
-            "pct": 33.3
+            "count": 14,
+            "pct": 14.0
           },
           "no_evidence_found": {
-            "count": 0,
-            "pct": 0.0
+            "count": 82,
+            "pct": 82.0
           },
           "unknown": {
             "count": 0,
@@ -78,168 +129,554 @@
       }
     },
     {
-      "headline": "0.0% of apps (0/3) are classified as 'Blocked' — the top blocker is 'N/A'.",
+      "headline": "5.0% of apps (5/100) are classified as 'Blocked' — the top blocker is 'Region-specific data centers require developers to dynamically route API requests and authorization endpoints to the correct regional domain corresponding to the user's account location.'.",
       "composio_implication": "Blocked apps need targeted product work (e.g. partner agreements, IP-allow-listing, or special auth flows) before connectors can ship.  These should be flagged for the BD and legal teams rather than the engineering connector sprint.",
       "supporting_metrics": {
-        "blocked_count": 0,
-        "blocked_pct": 0.0,
-        "easy_count": 3,
-        "top_blocker": "N/A",
+        "blocked_count": 5,
+        "blocked_pct": 5.0,
+        "easy_count": 53,
+        "top_blocker": "Region-specific data centers require developers to dynamically route API requests and authorization endpoints to the correct regional domain corresponding to the user's account location.",
         "buildability_distribution": {
           "Easy": {
-            "count": 3,
-            "pct": 100.0
+            "count": 53,
+            "pct": 53.0
+          },
+          "Possible": {
+            "count": 22,
+            "pct": 22.0
+          },
+          "Difficult": {
+            "count": 20,
+            "pct": 20.0
+          },
+          "Blocked": {
+            "count": 5,
+            "pct": 5.0
           }
         },
-        "ranked_blockers": {}
+        "ranked_blockers": {
+          "Region-specific data centers require developers to dynamically route API requests and authorization endpoints to the correct regional domain corresponding to the user's account location.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Paid plan required for ongoing production API access.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "API access requires a paid subscription plan, and there is no permanently free developer tier.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "The absolute lack of self-serve developer access requiring an existing paid subscription and explicit administrative/vendor provisioning.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Authentication mapping and managing multi-tenant OAuth authentication flows across disparate client Zendesk subdomains.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Paid plan required for sustained production API access after trial expiration.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "API access requires upgrading to Front's higher-tier pricing plans (Scale/Enterprise), and OAuth app setup requires admin-level privileges.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Full production access requires a paid subscription plan following the trial period.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Trial-only self-serve tier requires a paid plan upgrade for long-term production use.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Trial-only free access requiring paid upgrade for full production deployment, and lack of a pre-built MCP server.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "No self-serve signup or free trial tier is available; developers must engage sales or have an existing enterprise relationship to obtain an environment.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Regional data center endpoint routing (.com, .eu, .in, .au, .cn) and Zoho OAuth token refresh lifecycle handling.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Depending on enterprise workspace settings, a custom app may require explicit tenant administrator approval to install and execute API calls against corporate data.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Privileged Message Content Intent and verification requirements for accessing general message bodies.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Strict Meta Business Verification and messaging policy constraints such as the 24-hour customer service window rule.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "API access is tied to a time-limited 7-day trial or paid subscription rather than a free-forever developer tier.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "High onboarding friction due to multi-step authentication process (Google Cloud project, OAuth 2.0 flow, Developer Token, and Manager Account setup) and approval required for production access.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Strict App Review process, token expiration handling, and mandatory permissions for interacting with live production ad accounts.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Required manual review/approval for marketing scopes, strict verification against a LinkedIn Company Page, and lack of a sandbox environment.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Requires a paid GoHighLevel subscription for production access and lacks an official first-party SDK.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Region-specific API routing (the API endpoint URL depends on the datacenter assigned to the user's account, e.g., us6, us19, which requires handling the datacenter suffix dynamically during connection setup) and strict rate limits on lower-tier accounts.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Meta's rigorous App Review process and permission requirements for production deployment outside of development/test accounts.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Production access requires a paid plan or commercial partnership approval.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "The heavily gated nature of SFCC developer credentials and sandboxes makes it difficult for casual developers to instantly test or spin up an agent toolkit without an existing enterprise/partner sandbox environment.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Fragmented authentication management across different self-hosted or hosted instances requiring instance-specific base URLs and credentials.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Target sites must be on a paid Squarespace tier (Business or Commerce) to use API keys or OAuth, restricting frictionless developer testing and zero-cost onboarding.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "The multi-layered authentication mechanism (requiring an Amazon Professional Seller account, a vetted developer profile, Login with Amazon OAuth 2.0 tokens, and AWS SigV4 request signing) creates a massive onboarding friction barrier.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "The complete lack of a public, self-service developer API, missing public API documentation, and the requirement for manual partnership approval to obtain credentials prevent programmatic toolkit generation.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "API access and rate limits are tightly gated behind paid subscription tiers with no permanent free-tier sandbox.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "API access is gated behind expensive enterprise-level subscriptions with no self-serve free developer tier or sandbox environment.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "The lack of a publicly documented, self-serve REST API and developer credential provisioning flow prevents programmatic integration.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Reliance on paid tiers for meaningful API credit limits and lack of an official SDK.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Managing secure credential scoping and handling database context/costs securely within an autonomous agent framework.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "The requirement of dual keys (DD-API-KEY and DD-APPLICATION-KEY) for many critical operations and usage-based billing cost risks.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Lack of a dedicated free sandbox environment means developers must test against active trial or paid accounts, and trial accounts expire after 30 days.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Moving past Sandbox/Development to live production data requires compliance vetting, and Plaid Link flows require interactive user consent that is challenging to automate in autonomous agent loops.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Strict financial regulations, PCI-DSS compliance scope, and the lack of a self-serve developer signup tier.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "The complete absence of a public API surface, lack of self-serve developer credentials, and an inaccessible or non-existent public documentation portal prevent the creation of an automated agent toolkit.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Compliance-related access constraints requiring a verified business entity and live Brex business account, along with financial risk guardrails.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Financial compliance and account verification; developers cannot test against real bank infrastructure without a legitimate, verified business entity.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "No self-serve API access; requires a paid enterprise contract, sales engagement, and custom manual provisioning.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Total absence of a public API, developer credentials, or SDK.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "The complete absence of a public developer API, open authentication mechanisms, or programmatic endpoints.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Production API usage requires paid plan tiers.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Access gating via enterprise/beta restrictions and a paid account or subscription plan required by Cognition Labs.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Video rendering is computationally heavy and asynchronous, requiring polling mechanisms for completion, alongside a lack of pre-existing native MCP servers.": {
+            "count": 1,
+            "pct": 1.0
+          },
+          "Full utility relies on users having active meeting recordings processed within Grain, and API availability is tied to workspace subscription plans.": {
+            "count": 1,
+            "pct": 1.0
+          }
+        }
       }
     }
   ],
   "metrics": {
     "authentication": {
       "top_raw_methods": {
-        "OAuth 2.0": 3,
+        "OAuth 2.0": 72,
+        "API Key": 42,
+        "API Token": 5,
+        "Basic Authentication": 5,
+        "Personal Access Tokens (PATs)": 4,
+        "Personal Access Tokens": 4,
+        "HTTP Basic Authentication": 4,
+        "API Tokens": 3,
+        "System User Access Tokens": 2,
+        "API Keys": 2,
+        "OpenID Connect": 2,
+        "JSON Web Tokens (JWT)": 2,
         "App-Level Tokens": 1,
         "Bot User OAuth Access Tokens": 1,
-        "User OAuth Tokens": 1,
-        "Personal Access Tokens (PATs)": 1,
-        "GitHub App installation access tokens": 1,
-        "API Key": 1,
-        "Webhook signature verification": 1
+        "User OAuth Tokens": 1
       },
       "oauth_prevalence": {
-        "count": 3,
-        "pct": 100.0
+        "count": 74,
+        "pct": 74.0
       },
       "api_key_or_token_prevalence": {
-        "count": 3,
-        "pct": 100.0
+        "count": 78,
+        "pct": 78.0
       },
       "multi_auth_prevalence": {
-        "count": 3,
-        "pct": 100.0
+        "count": 73,
+        "pct": 73.0
       },
       "unknown_or_other_only": {
-        "count": 0,
-        "pct": 0.0
+        "count": 7,
+        "pct": 7.0
       },
       "by_category": {
-        "Communications and Messaging": {
+        "AI, Research and Media-native": {
+          "api_key_or_token": 7,
           "oauth": 3,
-          "api_key_or_token": 1
+          "other": 1
+        },
+        "CRM and Sales": {
+          "oauth": 9,
+          "api_key_or_token": 7,
+          "other": 2
+        },
+        "Communications and Messaging": {
+          "oauth": 11,
+          "api_key_or_token": 10,
+          "other": 5
+        },
+        "Data, SEO and Scraping": {
+          "api_key_or_token": 7,
+          "oauth": 3,
+          "other": 2
         },
         "Developer, Infra and Data platforms": {
-          "api_key_or_token": 2,
-          "oauth": 1
+          "api_key_or_token": 14,
+          "oauth": 8,
+          "other": 6
+        },
+        "Ecommerce": {
+          "api_key_or_token": 10,
+          "oauth": 9,
+          "other": 3
         },
         "Finance and Fintech": {
-          "api_key_or_token": 1,
-          "oauth": 1,
+          "api_key_or_token": 8,
+          "oauth": 6,
+          "other": 6
+        },
+        "Marketing, Ads, Email and Social": {
+          "oauth": 8,
+          "api_key_or_token": 8
+        },
+        "Productivity and Project Management": {
+          "oauth": 10,
+          "api_key_or_token": 9,
           "other": 1
+        },
+        "Support and Helpdesk": {
+          "oauth": 9,
+          "api_key_or_token": 9,
+          "other": 2
         }
       }
     },
     "developer_access": {
       "overall_distribution": {
         "Self-serve": {
+          "count": 43,
+          "pct": 43.0
+        },
+        "Self-serve w/ restrictions": {
+          "count": 21,
+          "pct": 21.0
+        },
+        "Trial": {
+          "count": 12,
+          "pct": 12.0
+        },
+        "Paid plan required": {
+          "count": 10,
+          "pct": 10.0
+        },
+        "Contact sales": {
+          "count": 9,
+          "pct": 9.0
+        },
+        "Admin approval": {
           "count": 3,
-          "pct": 100.0
+          "pct": 3.0
+        },
+        "Partner approval": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Unknown": {
+          "count": 1,
+          "pct": 1.0
         }
       },
       "self_serve_split": {
         "low_friction": {
-          "count": 3,
-          "pct": 100.0,
+          "count": 76,
+          "pct": 76.0,
           "note": "Statuses counted as low-friction: Self-serve, Self-serve w/ restrictions, Trial"
         },
         "gated": {
-          "count": 0,
-          "pct": 0.0,
+          "count": 23,
+          "pct": 23.0,
           "note": "Statuses counted as gated: Admin approval, Contact sales, Paid plan required, Partner approval"
         },
         "unknown": {
-          "count": 0,
-          "pct": 0.0
+          "count": 1,
+          "pct": 1.0
         }
       },
       "paid_plan_required": {
-        "count": 0,
-        "pct": 0.0
+        "count": 10,
+        "pct": 10.0
       },
       "admin_approval": {
-        "count": 0,
-        "pct": 0.0
+        "count": 3,
+        "pct": 3.0
       },
       "partner_or_contact_sales": {
-        "count": 0,
-        "pct": 0.0
+        "count": 10,
+        "pct": 10.0
       },
       "by_category": {
+        "AI, Research and Media-native": {
+          "Contact sales": 3,
+          "Self-serve": 3,
+          "Self-serve w/ restrictions": 2,
+          "Paid plan required": 1,
+          "Trial": 1
+        },
+        "CRM and Sales": {
+          "Self-serve": 5,
+          "Self-serve w/ restrictions": 2,
+          "Paid plan required": 2,
+          "Contact sales": 1
+        },
         "Communications and Messaging": {
-          "Self-serve": 1
+          "Self-serve w/ restrictions": 5,
+          "Self-serve": 4,
+          "Trial": 1
+        },
+        "Data, SEO and Scraping": {
+          "Self-serve": 4,
+          "Self-serve w/ restrictions": 2,
+          "Paid plan required": 2,
+          "Unknown": 1,
+          "Trial": 1
         },
         "Developer, Infra and Data platforms": {
-          "Self-serve": 1
+          "Self-serve": 8,
+          "Trial": 2
+        },
+        "Ecommerce": {
+          "Self-serve": 5,
+          "Trial": 1,
+          "Partner approval": 1,
+          "Paid plan required": 1,
+          "Admin approval": 1,
+          "Contact sales": 1
         },
         "Finance and Fintech": {
-          "Self-serve": 1
+          "Self-serve w/ restrictions": 4,
+          "Contact sales": 3,
+          "Self-serve": 2,
+          "Trial": 1
+        },
+        "Marketing, Ads, Email and Social": {
+          "Self-serve w/ restrictions": 4,
+          "Admin approval": 2,
+          "Paid plan required": 2,
+          "Self-serve": 2
+        },
+        "Productivity and Project Management": {
+          "Self-serve": 8,
+          "Self-serve w/ restrictions": 1,
+          "Trial": 1
+        },
+        "Support and Helpdesk": {
+          "Trial": 4,
+          "Paid plan required": 2,
+          "Self-serve": 2,
+          "Self-serve w/ restrictions": 1,
+          "Contact sales": 1
         }
       }
     },
     "api_surface": {
       "api_type_distribution": {
         "REST": {
-          "count": 3,
-          "pct": 100.0
+          "count": 92,
+          "pct": 92.0
         },
         "SDK": {
-          "count": 3,
-          "pct": 100.0
-        },
-        "GraphQL": {
-          "count": 1,
-          "pct": 33.3
+          "count": 65,
+          "pct": 65.0
         },
         "CLI": {
-          "count": 1,
-          "pct": 33.3
+          "count": 29,
+          "pct": 29.0
+        },
+        "GraphQL": {
+          "count": 16,
+          "pct": 16.0
+        },
+        "None found": {
+          "count": 5,
+          "pct": 5.0
         }
       },
       "api_breadth_distribution": {
         "Very broad": {
-          "count": 3,
-          "pct": 100.0
+          "count": 46,
+          "pct": 46.0
+        },
+        "Broad": {
+          "count": 27,
+          "pct": 27.0
+        },
+        "Moderate": {
+          "count": 18,
+          "pct": 18.0
+        },
+        "Narrow": {
+          "count": 7,
+          "pct": 7.0
+        },
+        "Unknown": {
+          "count": 2,
+          "pct": 2.0
         }
       },
       "unknown_breadth": {
-        "count": 0,
-        "pct": 0.0
+        "count": 2,
+        "pct": 2.0
       },
       "breadth_by_category": {
+        "AI, Research and Media-native": {
+          "Moderate": 5,
+          "Narrow": 4,
+          "Unknown": 1
+        },
+        "CRM and Sales": {
+          "Broad": 6,
+          "Very broad": 4
+        },
         "Communications and Messaging": {
-          "Very broad": 1
+          "Very broad": 6,
+          "Broad": 2,
+          "Moderate": 2
+        },
+        "Data, SEO and Scraping": {
+          "Moderate": 4,
+          "Broad": 3,
+          "Very broad": 2,
+          "Narrow": 1
         },
         "Developer, Infra and Data platforms": {
-          "Very broad": 1
+          "Very broad": 10
+        },
+        "Ecommerce": {
+          "Very broad": 6,
+          "Moderate": 2,
+          "Broad": 1,
+          "Narrow": 1
         },
         "Finance and Fintech": {
-          "Very broad": 1
+          "Very broad": 5,
+          "Broad": 3,
+          "Unknown": 1,
+          "Moderate": 1
+        },
+        "Marketing, Ads, Email and Social": {
+          "Very broad": 6,
+          "Broad": 2,
+          "Narrow": 1,
+          "Moderate": 1
+        },
+        "Productivity and Project Management": {
+          "Very broad": 5,
+          "Broad": 4,
+          "Moderate": 1
+        },
+        "Support and Helpdesk": {
+          "Broad": 6,
+          "Very broad": 2,
+          "Moderate": 2
         }
       }
     },
     "mcp": {
       "mcp_available_distribution": {
         "official": {
-          "count": 2,
-          "pct": 66.7
+          "count": 4,
+          "pct": 4.0
         },
         "third_party_or_community": {
-          "count": 1,
-          "pct": 33.3
+          "count": 14,
+          "pct": 14.0
         },
         "no_evidence_found": {
-          "count": 0,
-          "pct": 0.0
+          "count": 82,
+          "pct": 82.0
         },
         "unknown": {
           "count": 0,
@@ -247,40 +684,335 @@
         }
       },
       "mcp_yes_total": {
-        "count": 3,
-        "pct": 100.0
+        "count": 18,
+        "pct": 18.0
       },
       "mcp_official_breakdown": {
-        "Official": 2,
-        "Community": 1
+        "Community": 14,
+        "Official": 4
       },
       "mcp_by_category": {
+        "AI, Research and Media-native": {
+          "No evidence found": 10
+        },
+        "CRM and Sales": {
+          "No evidence found": 10
+        },
         "Communications and Messaging": {
-          "Yes": 1
+          "No evidence found": 7,
+          "Yes": 3
+        },
+        "Data, SEO and Scraping": {
+          "No evidence found": 8,
+          "Yes": 2
         },
         "Developer, Infra and Data platforms": {
-          "Yes": 1
+          "Yes": 5,
+          "No evidence found": 5
+        },
+        "Ecommerce": {
+          "No evidence found": 10
         },
         "Finance and Fintech": {
+          "No evidence found": 9,
           "Yes": 1
+        },
+        "Marketing, Ads, Email and Social": {
+          "No evidence found": 10
+        },
+        "Productivity and Project Management": {
+          "Yes": 7,
+          "No evidence found": 3
+        },
+        "Support and Helpdesk": {
+          "No evidence found": 10
         }
       }
     },
     "buildability": {
       "buildability_distribution": {
         "Easy": {
-          "count": 3,
-          "pct": 100.0
+          "count": 53,
+          "pct": 53.0
+        },
+        "Possible": {
+          "count": 22,
+          "pct": 22.0
+        },
+        "Difficult": {
+          "count": 20,
+          "pct": 20.0
+        },
+        "Blocked": {
+          "count": 5,
+          "pct": 5.0
         }
       }
     },
     "blockers": {
       "apps_with_primary_blocker": {
-        "count": 0,
-        "pct": 0.0
+        "count": 47,
+        "pct": 47.0
       },
-      "ranked_blockers": {},
-      "blocker_by_category": {}
+      "ranked_blockers": {
+        "Region-specific data centers require developers to dynamically route API requests and authorization endpoints to the correct regional domain corresponding to the user's account location.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Paid plan required for ongoing production API access.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "API access requires a paid subscription plan, and there is no permanently free developer tier.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "The absolute lack of self-serve developer access requiring an existing paid subscription and explicit administrative/vendor provisioning.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Authentication mapping and managing multi-tenant OAuth authentication flows across disparate client Zendesk subdomains.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Paid plan required for sustained production API access after trial expiration.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "API access requires upgrading to Front's higher-tier pricing plans (Scale/Enterprise), and OAuth app setup requires admin-level privileges.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Full production access requires a paid subscription plan following the trial period.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Trial-only self-serve tier requires a paid plan upgrade for long-term production use.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Trial-only free access requiring paid upgrade for full production deployment, and lack of a pre-built MCP server.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "No self-serve signup or free trial tier is available; developers must engage sales or have an existing enterprise relationship to obtain an environment.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Regional data center endpoint routing (.com, .eu, .in, .au, .cn) and Zoho OAuth token refresh lifecycle handling.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Depending on enterprise workspace settings, a custom app may require explicit tenant administrator approval to install and execute API calls against corporate data.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Privileged Message Content Intent and verification requirements for accessing general message bodies.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Strict Meta Business Verification and messaging policy constraints such as the 24-hour customer service window rule.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "API access is tied to a time-limited 7-day trial or paid subscription rather than a free-forever developer tier.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "High onboarding friction due to multi-step authentication process (Google Cloud project, OAuth 2.0 flow, Developer Token, and Manager Account setup) and approval required for production access.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Strict App Review process, token expiration handling, and mandatory permissions for interacting with live production ad accounts.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Required manual review/approval for marketing scopes, strict verification against a LinkedIn Company Page, and lack of a sandbox environment.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Requires a paid GoHighLevel subscription for production access and lacks an official first-party SDK.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Region-specific API routing (the API endpoint URL depends on the datacenter assigned to the user's account, e.g., us6, us19, which requires handling the datacenter suffix dynamically during connection setup) and strict rate limits on lower-tier accounts.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Meta's rigorous App Review process and permission requirements for production deployment outside of development/test accounts.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Production access requires a paid plan or commercial partnership approval.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "The heavily gated nature of SFCC developer credentials and sandboxes makes it difficult for casual developers to instantly test or spin up an agent toolkit without an existing enterprise/partner sandbox environment.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Fragmented authentication management across different self-hosted or hosted instances requiring instance-specific base URLs and credentials.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Target sites must be on a paid Squarespace tier (Business or Commerce) to use API keys or OAuth, restricting frictionless developer testing and zero-cost onboarding.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "The multi-layered authentication mechanism (requiring an Amazon Professional Seller account, a vetted developer profile, Login with Amazon OAuth 2.0 tokens, and AWS SigV4 request signing) creates a massive onboarding friction barrier.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "The complete lack of a public, self-service developer API, missing public API documentation, and the requirement for manual partnership approval to obtain credentials prevent programmatic toolkit generation.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "API access and rate limits are tightly gated behind paid subscription tiers with no permanent free-tier sandbox.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "API access is gated behind expensive enterprise-level subscriptions with no self-serve free developer tier or sandbox environment.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "The lack of a publicly documented, self-serve REST API and developer credential provisioning flow prevents programmatic integration.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Reliance on paid tiers for meaningful API credit limits and lack of an official SDK.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Managing secure credential scoping and handling database context/costs securely within an autonomous agent framework.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "The requirement of dual keys (DD-API-KEY and DD-APPLICATION-KEY) for many critical operations and usage-based billing cost risks.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Lack of a dedicated free sandbox environment means developers must test against active trial or paid accounts, and trial accounts expire after 30 days.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Moving past Sandbox/Development to live production data requires compliance vetting, and Plaid Link flows require interactive user consent that is challenging to automate in autonomous agent loops.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Strict financial regulations, PCI-DSS compliance scope, and the lack of a self-serve developer signup tier.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "The complete absence of a public API surface, lack of self-serve developer credentials, and an inaccessible or non-existent public documentation portal prevent the creation of an automated agent toolkit.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Compliance-related access constraints requiring a verified business entity and live Brex business account, along with financial risk guardrails.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Financial compliance and account verification; developers cannot test against real bank infrastructure without a legitimate, verified business entity.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "No self-serve API access; requires a paid enterprise contract, sales engagement, and custom manual provisioning.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Total absence of a public API, developer credentials, or SDK.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "The complete absence of a public developer API, open authentication mechanisms, or programmatic endpoints.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Production API usage requires paid plan tiers.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Access gating via enterprise/beta restrictions and a paid account or subscription plan required by Cognition Labs.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Video rendering is computationally heavy and asynchronous, requiring polling mechanisms for completion, alongside a lack of pre-existing native MCP servers.": {
+          "count": 1,
+          "pct": 1.0
+        },
+        "Full utility relies on users having active meeting recordings processed within Grain, and API availability is tied to workspace subscription plans.": {
+          "count": 1,
+          "pct": 1.0
+        }
+      },
+      "blocker_by_category": {
+        "AI, Research and Media-native": {
+          "Total absence of a public API, developer credentials, or SDK.": 1,
+          "The complete absence of a public developer API, open authentication mechanisms, or programmatic endpoints.": 1,
+          "Production API usage requires paid plan tiers.": 1,
+          "Access gating via enterprise/beta restrictions and a paid account or subscription plan required by Cognition Labs.": 1,
+          "Video rendering is computationally heavy and asynchronous, requiring polling mechanisms for completion, alongside a lack of pre-existing native MCP servers.": 1,
+          "Full utility relies on users having active meeting recordings processed within Grain, and API availability is tied to workspace subscription plans.": 1
+        },
+        "CRM and Sales": {
+          "Region-specific data centers require developers to dynamically route API requests and authorization endpoints to the correct regional domain corresponding to the user's account location.": 1,
+          "Paid plan required for ongoing production API access.": 1,
+          "API access requires a paid subscription plan, and there is no permanently free developer tier.": 1,
+          "The absolute lack of self-serve developer access requiring an existing paid subscription and explicit administrative/vendor provisioning.": 1
+        },
+        "Communications and Messaging": {
+          "Regional data center endpoint routing (.com, .eu, .in, .au, .cn) and Zoho OAuth token refresh lifecycle handling.": 1,
+          "Depending on enterprise workspace settings, a custom app may require explicit tenant administrator approval to install and execute API calls against corporate data.": 1,
+          "Privileged Message Content Intent and verification requirements for accessing general message bodies.": 1,
+          "Strict Meta Business Verification and messaging policy constraints such as the 24-hour customer service window rule.": 1,
+          "API access is tied to a time-limited 7-day trial or paid subscription rather than a free-forever developer tier.": 1
+        },
+        "Data, SEO and Scraping": {
+          "API access and rate limits are tightly gated behind paid subscription tiers with no permanent free-tier sandbox.": 1,
+          "API access is gated behind expensive enterprise-level subscriptions with no self-serve free developer tier or sandbox environment.": 1,
+          "The lack of a publicly documented, self-serve REST API and developer credential provisioning flow prevents programmatic integration.": 1,
+          "Reliance on paid tiers for meaningful API credit limits and lack of an official SDK.": 1
+        },
+        "Developer, Infra and Data platforms": {
+          "Managing secure credential scoping and handling database context/costs securely within an autonomous agent framework.": 1,
+          "The requirement of dual keys (DD-API-KEY and DD-APPLICATION-KEY) for many critical operations and usage-based billing cost risks.": 1
+        },
+        "Ecommerce": {
+          "Production access requires a paid plan or commercial partnership approval.": 1,
+          "The heavily gated nature of SFCC developer credentials and sandboxes makes it difficult for casual developers to instantly test or spin up an agent toolkit without an existing enterprise/partner sandbox environment.": 1,
+          "Fragmented authentication management across different self-hosted or hosted instances requiring instance-specific base URLs and credentials.": 1,
+          "Target sites must be on a paid Squarespace tier (Business or Commerce) to use API keys or OAuth, restricting frictionless developer testing and zero-cost onboarding.": 1,
+          "The multi-layered authentication mechanism (requiring an Amazon Professional Seller account, a vetted developer profile, Login with Amazon OAuth 2.0 tokens, and AWS SigV4 request signing) creates a massive onboarding friction barrier.": 1,
+          "The complete lack of a public, self-service developer API, missing public API documentation, and the requirement for manual partnership approval to obtain credentials prevent programmatic toolkit generation.": 1
+        },
+        "Finance and Fintech": {
+          "Moving past Sandbox/Development to live production data requires compliance vetting, and Plaid Link flows require interactive user consent that is challenging to automate in autonomous agent loops.": 1,
+          "Strict financial regulations, PCI-DSS compliance scope, and the lack of a self-serve developer signup tier.": 1,
+          "The complete absence of a public API surface, lack of self-serve developer credentials, and an inaccessible or non-existent public documentation portal prevent the creation of an automated agent toolkit.": 1,
+          "Compliance-related access constraints requiring a verified business entity and live Brex business account, along with financial risk guardrails.": 1,
+          "Financial compliance and account verification; developers cannot test against real bank infrastructure without a legitimate, verified business entity.": 1,
+          "No self-serve API access; requires a paid enterprise contract, sales engagement, and custom manual provisioning.": 1
+        },
+        "Marketing, Ads, Email and Social": {
+          "High onboarding friction due to multi-step authentication process (Google Cloud project, OAuth 2.0 flow, Developer Token, and Manager Account setup) and approval required for production access.": 1,
+          "Strict App Review process, token expiration handling, and mandatory permissions for interacting with live production ad accounts.": 1,
+          "Required manual review/approval for marketing scopes, strict verification against a LinkedIn Company Page, and lack of a sandbox environment.": 1,
+          "Requires a paid GoHighLevel subscription for production access and lacks an official first-party SDK.": 1,
+          "Region-specific API routing (the API endpoint URL depends on the datacenter assigned to the user's account, e.g., us6, us19, which requires handling the datacenter suffix dynamically during connection setup) and strict rate limits on lower-tier accounts.": 1,
+          "Meta's rigorous App Review process and permission requirements for production deployment outside of development/test accounts.": 1
+        },
+        "Productivity and Project Management": {
+          "Lack of a dedicated free sandbox environment means developers must test against active trial or paid accounts, and trial accounts expire after 30 days.": 1
+        },
+        "Support and Helpdesk": {
+          "Authentication mapping and managing multi-tenant OAuth authentication flows across disparate client Zendesk subdomains.": 1,
+          "Paid plan required for sustained production API access after trial expiration.": 1,
+          "API access requires upgrading to Front's higher-tier pricing plans (Scale/Enterprise), and OAuth app setup requires admin-level privileges.": 1,
+          "Full production access requires a paid subscription plan following the trial period.": 1,
+          "Trial-only self-serve tier requires a paid plan upgrade for long-term production use.": 1,
+          "Trial-only free access requiring paid upgrade for full production deployment, and lack of a pre-built MCP server.": 1,
+          "No self-serve signup or free trial tier is available; developers must engage sales or have an existing enterprise relationship to obtain an environment.": 1
+        }
+      }
     },
     "easy_wins_vs_outreach": {
       "methodology": {
@@ -322,30 +1054,155 @@
       },
       "quadrant_counts": {
         "Easy Win": {
+          "count": 59,
+          "pct": 59.0
+        },
+        "Quick Prototype": {
+          "count": 17,
+          "pct": 17.0
+        },
+        "Outreach Target": {
+          "count": 14,
+          "pct": 14.0
+        },
+        "Deprioritize": {
+          "count": 7,
+          "pct": 7.0
+        },
+        "Unclassified": {
           "count": 3,
-          "pct": 100.0
+          "pct": 3.0
         }
       },
       "apps_by_quadrant": {
         "Easy Win": [
+          "Airtable",
+          "Apify",
+          "Asana",
+          "Attio",
+          "BigCommerce",
+          "Binance",
+          "Bright Data",
+          "ClickUp",
+          "Cloudflare",
+          "Coda",
+          "DataForSEO",
+          "Datadog",
+          "Discord",
+          "Ecwid",
+          "Freshdesk",
           "GitHub",
+          "Google Ads",
+          "Gorgias",
+          "Help Scout",
+          "HubSpot",
+          "Jira",
+          "Klaviyo",
+          "Lark (Larksuite)",
+          "Linear",
+          "LiveAgent",
+          "Magento (Adobe Commerce)",
+          "Meta Ads",
+          "Monday.com",
+          "MongoDB Atlas",
+          "Neo4j",
+          "Netlify",
+          "Notion",
+          "Pinterest",
+          "Pipedrive",
+          "Plaid",
+          "Podio",
+          "QuickBooks",
+          "Ramp",
+          "Salesforce",
+          "SendGrid",
+          "Sentry",
+          "Sherlock",
+          "Shopify",
           "Slack",
-          "Stripe"
+          "Smartsheet",
+          "Snowflake",
+          "Stripe",
+          "Supabase",
+          "Telegram",
+          "Twenty",
+          "Twilio",
+          "Vercel",
+          "Vonage",
+          "WhatsApp Business",
+          "WooCommerce",
+          "Xero",
+          "Zendesk",
+          "Zoho CRM",
+          "Zoho Cliq"
+        ],
+        "Outreach Target": [
+          "Amazon Selling Partner",
+          "Close",
+          "Copper",
+          "DealCloud",
+          "Front",
+          "Gladly",
+          "GoHighLevel",
+          "Intercom",
+          "LinkedIn Ads",
+          "Mailchimp",
+          "Paygent Connect",
+          "PitchBook",
+          "SE Ranking",
+          "Salesforce Commerce Cloud"
+        ],
+        "Quick Prototype": [
+          "Aircall",
+          "Brex",
+          "Clay",
+          "Fathom",
+          "Firecrawl",
+          "Grain",
+          "Gumroad",
+          "Harvest",
+          "Mermaid CLI",
+          "MrScraper",
+          "Plain",
+          "Pumble",
+          "Pylon",
+          "Reducto",
+          "YouTube Transcript",
+          "higgsfield",
+          "systeme.io"
+        ],
+        "Deprioritize": [
+          "Ahrefs",
+          "Consensus",
+          "Devin",
+          "Otter AI",
+          "Squarespace",
+          "Threads (Meta)",
+          "fanbasis"
+        ],
+        "Unclassified": [
+          "NotebookLM",
+          "Waterfall.io",
+          "iPayX"
         ]
       }
     },
     "evidence_quality": {
-      "pct_with_any_evidence": 66.7,
-      "pct_with_official_docs_evidence": 66.7,
+      "pct_with_any_evidence": 95.0,
+      "pct_with_official_docs_evidence": 92.0,
       "confidence_distribution": {
         "High": {
+          "count": 97,
+          "pct": 97.0
+        },
+        "Medium": {
           "count": 3,
-          "pct": 100.0
+          "pct": 3.0
         }
       },
       "requires_human_review": {
-        "count": 0,
-        "pct": 0.0
+        "count": 1,
+        "pct": 1.0
       }
     }
   },
