@@ -21,6 +21,7 @@ FIRST_PASS_RESULTS_PATH = DATA_DIR / "first_pass_results.jsonl"
 
 OUTPUT_DASHBOARD = DATA_DIR / "dashboard.html"
 OUTPUT_INDEX = DATA_DIR / "index.html"
+OUTPUT_ROOT_INDEX = ROOT / "index.html"
 
 
 def load_analysis() -> dict:
@@ -1587,12 +1588,14 @@ def main() -> None:
     
     html = build_html_content(analysis, compact_rows)
     
-    # Write to both dashboard.html and index.html
+    # Write to root index.html (for GitHub Pages), data/dashboard.html, and data/index.html
     OUTPUT_DASHBOARD.write_text(html, encoding="utf-8")
     OUTPUT_INDEX.write_text(html, encoding="utf-8")
+    OUTPUT_ROOT_INDEX.write_text(html, encoding="utf-8")
     
     print(f"✓ Written {OUTPUT_DASHBOARD}")
     print(f"✓ Written {OUTPUT_INDEX}")
+    print(f"✓ Written {OUTPUT_ROOT_INDEX}")
     print(f"  Embedded dataset: {len(compact_rows)} apps")
 
 
